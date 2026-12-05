@@ -1,494 +1,55 @@
 <!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>Tectonic puzzels</title>
+<title>Puzzels</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#16181d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Tectonic">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Puzzels">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: rustig puzzelboekje voor op vakantie, vriendelijk en helder
-   IDEA: een bladzijde uit een puzzelboek: inkt op wit papier, dikke regiolijnen
-   PICTURE: het speelbord zelf, groot bovenaan
-   COLOUR and TYPE: wit papier, inktzwart, kobaltblauw voor jouw invoer, Lexend
-   LAYOUT: titel + niveaus, bord, cijferpad, acties; één kolom */
-:root{color-scheme:light dark;--bg:light-dark(#f3f4f6,#121418);--paper:light-dark(#ffffff,#1c1f26);--ink:light-dark(#16181d,#eceef2);--mute:light-dark(#6b7080,#9aa0ad);--thin:light-dark(#cfd3da,#3a3f4b);--acc:light-dark(#2447e8,#7d95ff);--accs:light-dark(#e3e9ff,#26305a);--same:light-dark(#f0f3ff,#222a45);--bad:light-dark(#d9302c,#ff7a72);--badbg:light-dark(#fde7e6,#4a2020);--ok:light-dark(#1f8a4c,#5fd394)}
-:root{--m1:#e5484d;--m2:#2f9e44;--m3:#f08c00;--m4:#7048e8;--m5:#0c8599}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f6,#121418);--paper:light-dark(#ffffff,#1c1f26);--ink:light-dark(#16181d,#eceef2);--mute:light-dark(#6b7080,#9aa0ad);--thin:light-dark(#cfd3da,#3a3f4b);--acc:light-dark(#2447e8,#7d95ff)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.wrap{max-width:560px;margin:0 auto;padding:22px 14px 28px}
+h1{font-size:34px;line-height:1.05;margin:8px 0 4px;font-weight:700}
+.sub{color:var(--mute);margin:0 0 20px;font-size:15px}
+a.card{display:flex;gap:16px;align-items:center;background:var(--paper);border-radius:16px;padding:16px;margin-bottom:12px;color:inherit;text-decoration:none;box-shadow:0 0 0 1.5px var(--thin) inset}
+a.card:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.ic{flex:0 0 72px;height:72px}
+.card h2{margin:0;font-size:21px;line-height:1.2}
+.card p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.card .st{color:var(--ink);font-size:13px;margin-top:6px}
+.soon{color:var(--mute);font-size:14px;text-align:center;margin-top:18px}
 </style></head><body>
-<style>
-.wrap{max-width:560px;margin:0 auto;padding:14px 14px 28px}
-header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
-h1{font-size:30px;line-height:1.05;margin:4px 0 2px;font-weight:700;letter-spacing:-.01em}
-.meta{color:var(--mute);font-size:14px;display:flex;gap:12px;align-items:center}
-.timer{font-variant-numeric:tabular-nums;font-weight:500;color:var(--ink)}
-.tabs{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;margin:6px 0 12px}
-.lvl{font-size:13px;color:var(--mute);margin-top:10px}
-.tabs button{border:1.5px solid var(--thin);background:var(--paper);border-radius:9px;min-height:44px;font-size:16px;font-weight:500;padding:0}
-.tabs button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-</style>
 <div class="wrap">
-<header><h1>Tectonic</h1><div class="meta"><span id="code" title="Puzzelcode"></span><span class="timer" id="timer">0:00</span></div></header>
-<div class="lvl">Niveau (1 = makkelijk, 9 = zwaarst)</div>
-<div class="tabs" id="tabs"></div>
-<style>
-.boardbox{position:relative;display:flex;justify-content:center;margin:4px 0 14px}
-.board{display:grid;background:var(--paper);border:3px solid var(--ink);border-radius:6px;overflow:hidden;width:100%;touch-action:manipulation;user-select:none;-webkit-user-select:none;box-shadow:0 10px 30px -18px rgba(0,0,0,.5)}
-.cell{position:relative;aspect-ratio:1;display:grid;place-items:center;border:0 solid var(--thin);font-weight:500;font-size:var(--fs);line-height:1;color:var(--acc)}
-.cell.g{color:var(--ink);font-weight:700}
-.cell.sel{background:var(--accs)}
-.cell.same{background:var(--same)}
-.cell.sel.same{background:var(--accs)}
-.cell.bad{color:var(--bad);background:var(--badbg)}
-.cell.hint{animation:pop .5s}
-@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
-.notes{position:absolute;inset:2px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);font-size:var(--ns);color:var(--mute);font-weight:400}
-.notes span{display:grid;place-items:center}
-.cell.mkd .notes{top:20%}
-.mk{position:absolute;top:7%;left:7%;width:24%;aspect-ratio:1;border-radius:50%;background:var(--mc);box-shadow:0 0 0 1.5px var(--paper)}
-.mk.s2{border-radius:2px}.mk.s3{border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)}.mk.s4{border-radius:0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}.mk.s5{background:transparent;box-shadow:inset 0 0 0 2.5px var(--mc)}
-.cell.samemk{background:color-mix(in srgb,var(--mc) 16%,var(--paper))}
-.pad.markmode button{color:transparent;position:relative}
-.pad.markmode .mk{top:50%;left:50%;width:34%;transform:translate(-50%,-50%);box-shadow:none}
-.pad.markmode .mk.s5{box-shadow:inset 0 0 0 3.5px var(--mc)}
-.pad .mk{display:none}.pad.markmode .mk{display:block}
-.over{position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 82%,transparent);border-radius:6px;text-align:center;padding:20px}
-.over[hidden]{display:none}
-.over h2{font-size:32px;margin:0 0 4px;line-height:1.1}
-.over p{margin:0 0 14px;color:var(--mute)}
-</style>
-<div class="boardbox"><div class="board" id="board" role="grid" aria-label="Speelbord"></div>
-<div class="over" id="over" hidden><div id="overin"></div></div></div>
-<style>
-.pad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
-.pad button{min-height:58px;border:0;border-radius:12px;background:var(--paper);font-size:26px;font-weight:500;color:var(--acc);box-shadow:0 1px 0 var(--thin),0 0 0 1.5px var(--thin) inset}
-.pad button:disabled{opacity:.28;cursor:default}
-.pad button.done{color:var(--mute)}
-.acts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:10px}
-.acts button{min-height:56px;border:0;border-radius:12px;background:transparent;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--ink)}
-.acts button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.acts button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
-.row{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;align-items:center}
-.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--paper);font-weight:500}
-.btn.ghost{background:transparent;color:var(--ink);border-color:var(--thin)}
-.row input[type=text]{flex:1 1 120px;min-height:44px;border-radius:10px;border:1.5px solid var(--thin);background:var(--paper);color:var(--ink);font:16px Lexend,sans-serif;padding:0 12px;text-transform:uppercase}
-label.tg{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);min-height:44px}
-label.tg input{width:20px;height:20px;accent-color:var(--acc)}
-.msg{min-height:22px;font-size:14px;color:var(--mute);margin-top:8px;text-align:center}
-details{margin-top:18px;background:var(--paper);border-radius:12px;padding:4px 16px;font-size:15px}
-summary{min-height:44px;display:flex;align-items:center;font-weight:500;cursor:pointer}
-details p,details li{color:var(--mute)}
-</style>
-<div class="pad" id="pad"></div>
-<div class="acts">
- <button id="bNote" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>Notities</button>
- <button id="bMark" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="4"/><circle cx="16" cy="16" r="4"/><path d="M11 11l2 2"/></svg>Kleur</button>
- <button id="bErase"><svg viewBox="0 0 24 24"><path d="M8 20h12"/><path d="M4 15l9-9 6 6-7 7H8z"/></svg>Gum</button>
- <button id="bUndo"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>Terug</button>
- <button id="bHint"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0012 3z"/></svg>Hint</button>
- <button id="bCheck"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>Controleer</button>
+<h1>Puzzels</h1>
+<p class="sub">Logische puzzels in niveaus 1–9. Werkt ook offline.</p>
+<a class="card" href="tectonic.html">
+ <svg class="ic" viewBox="0 0 72 72" aria-hidden="true"><rect x="3" y="3" width="66" height="66" rx="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="3"/><path d="M25 3v44h44" fill="none" stroke="var(--ink)" stroke-width="3"/><path d="M47 3v66M3 25h66M3 47h22" stroke="var(--thin)" stroke-width="1.5"/><g font-family="Lexend,system-ui" font-weight="700" font-size="16" text-anchor="middle"><text x="14" y="20" fill="var(--ink)">1</text><text x="36" y="42" fill="var(--acc)">3</text><text x="58" y="64" fill="var(--ink)">2</text></g></svg>
+ <div><h2>Tectonic</h2><p>Gebieden met de cijfers 1 t/m 5, gelijke cijfers raken elkaar niet.</p><div class="st" id="st-t"></div></div>
+</a>
+<a class="card" href="binair.html">
+ <svg class="ic" viewBox="0 0 72 72" aria-hidden="true"><rect x="3" y="3" width="66" height="66" rx="6" fill="var(--thin)" stroke="var(--ink)" stroke-width="3"/><g fill="var(--paper)"><rect x="7" y="7" width="18" height="18" rx="2"/><rect x="27" y="7" width="18" height="18" rx="2"/><rect x="47" y="7" width="18" height="18" rx="2"/><rect x="7" y="27" width="18" height="18" rx="2"/><rect x="27" y="27" width="18" height="18" rx="2"/><rect x="47" y="27" width="18" height="18" rx="2"/><rect x="7" y="47" width="18" height="18" rx="2"/><rect x="27" y="47" width="18" height="18" rx="2"/><rect x="47" y="47" width="18" height="18" rx="2"/></g><g font-family="Lexend,system-ui" font-weight="700" font-size="15" text-anchor="middle"><text x="16" y="21" fill="var(--ink)">0</text><text x="56" y="21" fill="var(--acc)">1</text><text x="36" y="41" fill="var(--ink)">1</text><text x="16" y="61" fill="var(--acc)">1</text><text x="56" y="61" fill="var(--ink)">0</text></g></svg>
+ <div><h2>Binair</h2><p>Nullen en enen: evenveel per rij, nooit drie op een rij.</p><div class="st" id="st-b"></div></div>
+</a>
+<p class="soon">Binnenkort: Lingo</p>
 </div>
-<div class="msg" id="msg" aria-live="polite"></div>
-<div class="row">
- <button class="btn" id="bNew">Nieuwe puzzel</button>
- <button class="btn ghost" id="bReset">Opnieuw</button>
- <label class="tg"><input type="checkbox" id="live" checked>Toon botsingen</label>
-</div>
-<div class="row">
- <input type="text" id="codeIn" placeholder="Code, bv. N5-48213" aria-label="Puzzelcode" autocomplete="off">
- <button class="btn ghost" id="bLoad">Speel code</button>
-</div>
-<details><summary>Spelregels en tips</summary>
-<ul>
-<li>Elk vak met dikke rand is een gebied van 1 tot 5 cellen. Een gebied van <b>n</b> cellen bevat de cijfers 1 tot en met n, elk één keer.</li>
-<li>Gelijke cijfers mogen elkaar nergens raken, ook niet schuin.</li>
-<li>Elke puzzel heeft precies één oplossing en is met logica op te lossen, zonder gokken.</li>
-<li>Niveau 1–3 (5 breed): alleen "dit is het enige cijfer" en "dit is de enige plek"; bij 1 en 2 staan er extra cijfers voor.</li>
-<li>Niveau 4–5: je moet ook wegstrepen via gedeelde buren (een cijfer dat in een gebied maar op twee plekken kan, mag niet in een vak dat beide raakt).</li>
-<li>Niveau 6–9: groter bord, en vaker wegstrepen; vanaf 6 kunnen paren nodig zijn, vanaf 8 ook drietallen.</li>
-<li><b>Kleur</b>: zet een gekleurd teken linksboven in vakjes die hetzelfde cijfer moeten hebben, ook als je nog niet weet welk. Tik op een gekleurd vakje en alle vakjes met dezelfde kleur lichten op. Gum in kleurmodus haalt het teken weg.</li>
-<li>Per niveau staan er steeds een paar puzzels klaar, dus je kunt ook offline (in het vliegtuig) verder.</li>
-<li>Samen dezelfde puzzel spelen? Geef elkaar de code rechtsboven en vul hem in bij "Speel code".</li>
-</ul></details>
-</div>
-<script id="engine">
-// ===== Tectonic engine =====
-function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function shuffle(arr,rng){for(let i=arr.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
-const POP=[0,1,1,2,1,2,2,3,1,2,2,3,2,3,3,4,1,2,2,3,2,3,3,4,2,3,3,4,3,4,4,5,1,2,2,3,2,3,3,4,2,3,3,4,3,4,4,5,2,3,3,4,3,4,4,5,3,4,4,5,4,5,5,6];
-function lowbit(m){for(let v=1;v<=5;v++)if(m&(1<<v))return v;return 0}
-
-function buildGeom(R,C){
-  const n=R*C,nb4=[],nb8=[];
-  for(let i=0;i<n;i++){const r=Math.floor(i/C),c=i%C,a=[],b=[];
-    for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(!dr&&!dc)continue;const rr=r+dr,cc=c+dc;
-      if(rr<0||cc<0||rr>=R||cc>=C)continue;const j=rr*C+cc;b.push(j);if(!dr||!dc)a.push(j)}
-    nb4.push(a);nb8.push(b)}
-  return {R,C,n,nb4,nb8};
-}
-
-function makeRegions(g,rng){
-  const {n,nb4}=g,reg=new Array(n).fill(-1);const regions=[];
-  const weights=[[5,0.42],[4,0.30],[3,0.16],[2,0.09],[1,0.03]];
-  const pickSize=()=>{let x=rng(),s=0;for(const[v,w]of weights){s+=w;if(x<s)return v}return 5};
-  const freeN=i=>nb4[i].filter(j=>reg[j]===-1).length;
-  while(true){
-    const free=[];for(let i=0;i<n;i++)if(reg[i]===-1)free.push(i);
-    if(!free.length)break;
-    let best=9,cand=[];for(const i of free){const f=freeN(i);if(f<best){best=f;cand=[i]}else if(f===best)cand.push(i)}
-    const start=cand[Math.floor(rng()*cand.length)];
-    const id=regions.length,cells=[start];reg[start]=id;const target=pickSize();
-    while(cells.length<target){
-      const fr=[];for(const c of cells)for(const j of nb4[c])if(reg[j]===-1&&!fr.includes(j))fr.push(j);
-      if(!fr.length)break;
-      // prefer frontier cells that would otherwise be orphaned
-      fr.sort((a,b)=>freeN(a)-freeN(b));
-      const pick=rng()<0.5?fr[0]:fr[Math.floor(rng()*fr.length)];
-      reg[pick]=id;cells.push(pick);
-    }
-    regions.push(cells);
-  }
-  // merge tiny regions where possible (keep a few singletons)
-  let singles=0;
-  for(let pass=0;pass<3;pass++){
-    for(let id=0;id<regions.length;id++){const cells=regions[id];if(!cells.length||cells.length>2)continue;
-      if(cells.length===1&&singles<1&&rng()<0.5){singles++;continue}
-      const opts=new Set();for(const c of cells)for(const j of nb4[c])if(reg[j]!==id)opts.add(reg[j]);
-      const ok=[...opts].filter(o=>regions[o].length+cells.length<=5);
-      if(!ok.length)continue;const o=ok[Math.floor(rng()*ok.length)];
-      for(const c of cells){reg[c]=o;regions[o].push(c)}regions[id]=[];
-    }
-  }
-  const out=[],map={};regions.forEach((cells,i)=>{if(cells.length){map[i]=out.length;out.push(cells)}});
-  for(let i=0;i<n;i++)reg[i]=map[reg[i]];
-  return {reg,regions:out};
-}
-
-// Brute-force solver: counts solutions up to limit; randomized when rng given
-function bruteSolve(g,P,givens,limit,rng,nodeLimit){
-  const {n,nb8}=g,{reg,regions}=P,grid=givens.slice();let count=0,sol=null,nodes=0;
-  const full=regions.map(r=>((1<<(r.length+1))-1)&~1);
-  function cands(i){let m=full[reg[i]];for(const j of nb8[i])if(grid[j])m&=~(1<<grid[j]);for(const j of regions[reg[i]])if(grid[j])m&=~(1<<grid[j]);return m}
-  function rec(){
-    if(++nodes>nodeLimit)return true;
-    let bi=-1,bm=0,bc=9;
-    for(let i=0;i<n;i++)if(!grid[i]){const m=cands(i),c=POP[m];if(c===0)return false;if(c<bc){bc=c;bi=i;bm=m;if(c===1)break}}
-    if(bi<0){count++;if(!sol)sol=grid.slice();return count>=limit}
-    // region hidden-single pruning
-    if(bc>1){for(let r=0;r<regions.length;r++){let used=0;for(const j of regions[r])if(grid[j])used|=1<<grid[j];
-      for(let v=1;v<=regions[r].length;v++){if(used&(1<<v))continue;let k=0,last=-1;for(const j of regions[r])if(!grid[j]&&(cands(j)&(1<<v))){k++;last=j}
-        if(k===0)return false;if(k===1&&bc>1){bi=last;bm=1<<v;bc=1}}}}
-    let vals=[];for(let v=1;v<=5;v++)if(bm&(1<<v))vals.push(v);if(rng)shuffle(vals,rng);
-    for(const v of vals){grid[bi]=v;if(rec())return true;grid[bi]=0}
-    return false;
-  }
-  rec();
-  return {count,sol,aborted:nodes>nodeLimit};
-}
-
-// Logic solver with technique tiers.
-// T1 naked single + hidden single in region; T2 shared-neighbour elimination;
-// T3 pairs (naked/hidden) in a region; T4 triples in a region.
-// Returns {solved, maxTech, uses:[_,t1,t2,t3,t4]}
-function logicSolve(g,P,givens,level){
-  const {n,nb8}=g,{reg,regions}=P,grid=givens.slice();
-  const cand=new Array(n),uses=[0,0,0,0,0];
-  for(let i=0;i<n;i++)cand[i]=grid[i]?0:(((1<<(regions[reg[i]].length+1))-1)&~1);
-  const elim=(i,v)=>{for(const j of nb8[i])cand[j]&=~(1<<v);for(const j of regions[reg[i]])cand[j]&=~(1<<v)};
-  const place=(i,v)=>{grid[i]=v;cand[i]=0;elim(i,v)};
-  for(let i=0;i<n;i++)if(grid[i])elim(i,grid[i]);
-  const usedIn=cells=>{let u=0;for(const j of cells)if(grid[j])u|=1<<grid[j];return u};
-  let maxTech=0;
-  const step=()=>{
-    // T1a naked singles
-    for(let i=0;i<n;i++)if(!grid[i]){if(!cand[i])return -1;if(POP[cand[i]]===1){place(i,lowbit(cand[i]));return 1}}
-    // T1b hidden singles
-    for(const cells of regions){const u=usedIn(cells);
-      for(let v=1;v<=cells.length;v++){if(u&(1<<v))continue;let k=0,last=-1;for(const j of cells)if(!grid[j]&&(cand[j]&(1<<v))){k++;last=j}
-        if(k===0)return -1;if(k===1){place(last,v);return 1}}}
-    if(level<2)return 0;
-    // T2 shared-neighbour elimination
-    let prog=false;
-    for(const cells of regions){const u=usedIn(cells);
-      for(let v=1;v<=cells.length;v++){if(u&(1<<v))continue;const ps=cells.filter(j=>!grid[j]&&(cand[j]&(1<<v)));
-        let common=null;for(const p of ps){const s=new Set(nb8[p]);common=common?new Set([...common].filter(x=>s.has(x))):s}
-        if(common)for(const x of common){if(reg[x]===reg[ps[0]]||grid[x])continue;if(cand[x]&(1<<v)){cand[x]&=~(1<<v);prog=true}}}}
-    if(prog)return 2;
-    if(level<3)return 0;
-    // T3 pairs
-    for(const cells of regions){const em=cells.filter(j=>!grid[j]);if(em.length<3)continue;
-      for(let a=0;a<em.length;a++)for(let b=a+1;b<em.length;b++){const m=cand[em[a]];
-        if(POP[m]===2&&cand[em[b]]===m){for(const x of em)if(x!==em[a]&&x!==em[b]&&(cand[x]&m)){cand[x]&=~m;prog=true}}
-        // hidden pair: two digits that only fit in these two cells
-        const both=cand[em[a]]&cand[em[b]];let hid=0;
-        for(let v=1;v<=5;v++)if(both&(1<<v)&&em.every(x=>x===em[a]||x===em[b]||!(cand[x]&(1<<v))))hid|=1<<v;
-        if(POP[hid]===2){for(const x of [em[a],em[b]])if(cand[x]&~hid){cand[x]&=hid;prog=true}}}}
-    if(prog)return 3;
-    if(level<4)return 0;
-    // T4 triples (naked + hidden)
-    for(const cells of regions){const em=cells.filter(j=>!grid[j]);if(em.length<4)continue;
-      for(let a=0;a<em.length;a++)for(let b=a+1;b<em.length;b++)for(let c=b+1;c<em.length;c++){
-        const tr=[em[a],em[b],em[c]],un=cand[em[a]]|cand[em[b]]|cand[em[c]];
-        if(POP[un]===3){for(const x of em)if(!tr.includes(x)&&(cand[x]&un)){cand[x]&=~un;prog=true}}
-        let hid=0;for(let v=1;v<=5;v++)if((un&(1<<v))&&em.every(x=>tr.includes(x)||!(cand[x]&(1<<v))))hid|=1<<v;
-        if(POP[hid]===3&&tr.every(x=>cand[x]&hid)){for(const x of tr)if(cand[x]&~hid){cand[x]&=hid;prog=true}}}}
-    if(prog)return 4;
-    return 0;
-  };
-  while(true){const t=step();if(t<0)return{solved:false,maxTech,uses,broken:true};if(!t)break;uses[t]++;if(t>maxTech)maxTech=t}
-  return {solved:grid.every(x=>x),maxTech,uses};
-}
-
-// Niveaus 1–9, opgebouwd zoals de Denksport-boekjes: groter bord, minder gegeven cijfers en
-// vaker zwaardere stappen (score = wegstrepen via buren + 2x paren + 3x drietallen).
-const LEVELS={};
-[
- [1,6,5,1,0.30,0],
- [2,7,5,1,0.15,0],
- [3,8,5,1,0,0],
- [4,8,6,2,0,1],
- [5,9,6,2,0,2],
- [6,9,7,3,0,3],
- [7,10,7,3,0,4],
- [8,10,8,4,0,5],
- [9,11,8,4,0,6]
-].forEach(([k,R,C,level,extra,need])=>LEVELS[k]={R,C,level,extra,need,label:'Niveau '+k});
-const hardScore=u=>u[2]+2*u[3]+3*u[4];
-
-function generate(diff,seed){
-  // Deterministisch: dezelfde code geeft op elke telefoon dezelfde puzzel.
-  const L=LEVELS[diff],rng=mulberry32(seed),g=buildGeom(L.R,L.C);
-  let best=null,feasible=0;
-  for(let attempt=0;attempt<600&&feasible<8;attempt++){
-    const P=makeRegions(g,rng);
-    if(P.regions.filter(r=>r.length===1).length>1)continue;
-    const fill=bruteSolve(g,P,new Array(g.n).fill(0),1,rng,20000);
-    if(!fill.sol||fill.aborted)continue;
-    feasible++;
-    const sol=fill.sol;
-    for(let order=0;order<(L.need?5:1);order++){
-      const giv=sol.slice();
-      for(const i of shuffle([...Array(g.n).keys()],rng)){const v=giv[i];giv[i]=0;if(!logicSolve(g,P,giv,L.level).solved)giv[i]=v}
-      const sc=hardScore(logicSolve(g,P,giv,L.level).uses);
-      if(best&&sc<=best.score)continue;
-      if(L.extra){const empty=shuffle([...Array(g.n).keys()].filter(i=>!giv[i]),rng);const k=Math.round(empty.length*L.extra);for(let t=0;t<k;t++)giv[empty[t]]=sol[empty[t]]}
-      const chk=bruteSolve(g,P,giv,2,null,800000);
-      if(chk.count!==1||chk.aborted)continue;
-      best={diff,seed,R:L.R,C:L.C,reg:P.reg,regions:P.regions,givens:giv,solution:sol,score:sc};
-      if(sc>=L.need)return best;
-    }
-  }
-  return best;
-}
-</script>
 <script>
 {
-const $=id=>document.getElementById(id);
-const DIFFS=[1,2,3,4,5,6,7,8,9];
-let P=null,G=null,vals=[],notes=[],marks=[],sel=-1,noteMode=false,markMode=false,hist=[],secs=0,solved=false,tick=null;
-const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-
-$('tabs').innerHTML=DIFFS.map(d=>`<button data-d="${d}" aria-pressed="false">${d}</button>`).join('');
-$('pad').innerHTML=[1,2,3,4,5].map(v=>`<button data-v="${v}" aria-label="Cijfer ${v}">${v}<span class="mk s${v}" style="--mc:var(--m${v})"></span></button>`).join('');
-
-function msg(t){$('msg').textContent=t||''}
-function fmt(s){const m=Math.floor(s/60),x=s%60;return m+':'+String(x).padStart(2,'0')}
-function startTimer(){clearInterval(tick);tick=setInterval(()=>{if(!solved&&!document.hidden){secs++;$('timer').textContent=fmt(secs);if(secs%5===0)save()}},1000)}
-
-// ===== Puzzels maken op de achtergrond + voorraad voor offline =====
-// Een Web Worker maakt puzzels zonder dat het scherm hapert, en vult per niveau een voorraad
-// van POOL puzzels in de opslag, zodat je ook zonder internet en zonder wachten verder kunt.
-const POOL=3;
-let worker=null,wq=[],wbusy=null,want=null;
-try{
-  const src=document.getElementById('engine').textContent+
-    '\nonmessage=e=>{const{diff,seed,id}=e.data;postMessage({id,p:generate(diff,seed)})};';
-  worker=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
-  worker.onmessage=e=>{const job=wbusy;wbusy=null;job.done(e.data.p);pump()};
-  worker.onerror=()=>{worker=null};
-}catch(e){worker=null}
-function pump(){
-  if(wbusy)return;
-  if(!wq.length)fillPool();
-  if(!wq.length)return;
-  wbusy=wq.shift();
-  if(worker)worker.postMessage({diff:wbusy.diff,seed:wbusy.seed,id:1});
-  else setTimeout(()=>{const j=wbusy;wbusy=null;j.done(generate(j.diff,j.seed));pump()},30);
+const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function status(gk,bk,el){
+  const g=get(gk),b=get(bk)||{},parts=[];
+  if(g&&g.puzzle&&!g.solved)parts.push('Bezig: niveau '+g.puzzle.diff+' ('+fmt(g.secs||0)+')');
+  const best=Object.entries(b).filter(([k])=>/^\d$/.test(k)).sort((a,c)=>c[0]-a[0])[0];
+  if(best)parts.push('Record niveau '+best[0]+': '+fmt(best[1]));
+  document.getElementById(el).textContent=parts.join(' · ');
 }
-function makeAsync(diff,seed,done,front){const job={diff,seed,done};front?wq.unshift(job):wq.push(job);pump()}
-const rnd=()=>1+Math.floor(Math.random()*99999);
-function poolGet(){return store.get('tect-pool')||{}}
-function fillPool(){
-  // eerst het niveau dat je speelt, dan de rest
-  const pool=poolGet(),cur=P?P.diff:3;
-  const order=[cur,...DIFFS.filter(d=>d!==cur)];
-  for(const d of order){if((pool[d]||[]).length<POOL){
-    wq.push({diff:d,seed:rnd(),done:p=>{if(!p)return;const pl=poolGet();(pl[d]=pl[d]||[]).push(p);store.set('tect-pool',pl);if(want===d){want=null;newPuzzle(d)}}});
-    return}}
-}
-function newPuzzle(diff,seed){
-  if(seed==null){
-    const pool=poolGet();
-    if(pool[diff]&&pool[diff].length){const p=pool[diff].shift();store.set('tect-pool',pool);want=null;load(p,null);save();pump();return}
-    // voorraad leeg: deze komt als eerstvolgende uit de worker
-    want=diff;msg('Puzzel maken…');
-    if(!wbusy||wbusy.diff!==diff)makeAsync(diff,rnd(),p=>{if(want!==diff)return;want=null;if(!p){msg('Kon geen puzzel maken, probeer opnieuw.');return}load(p,null);msg('');save()},true);
-    return;
-  }
-  want=null;msg(diff>=8?'Puzzel maken… (niveau '+diff+' kan even duren)':'Puzzel maken…');
-  makeAsync(diff,seed,p=>{if(!p){msg('Kon geen puzzel maken, probeer opnieuw.');return}load(p,null);msg('');save()},true);
-}
-function load(p,state){
-  P=p;G=buildGeom(p.R,p.C);
-  vals=state?state.vals:p.givens.slice();
-  notes=state?state.notes:new Array(G.n).fill(0);
-  marks=state&&state.marks?state.marks:new Array(G.n).fill(0);
-  hist=[];secs=state?state.secs:0;solved=state?state.solved:false;sel=-1;
-  $('timer').textContent=fmt(secs);
-  $('code').textContent='N'+p.diff+'-'+p.seed;
-  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.d===p.diff));
-  store.set('tect-diff',p.diff);
-  build();render();startTimer();
-  if(solved)showWin();else $('over').hidden=true;
-}
-function save(){if(!P)return;store.set('tect-game',{puzzle:P,vals,notes,marks,secs,solved})}
-
-function build(){
-  const b=$('board'),{R,C}=P;
-  b.style.gridTemplateColumns=`repeat(${C},minmax(0,1fr))`;
-  b.style.maxWidth=(C*60)+'px';
-  const out=[];
-  for(let i=0;i<G.n;i++){
-    const r=Math.floor(i/C),c=i%C,rg=P.reg[i];
-    const side=(rr,cc)=>(rr<0||cc<0||rr>=R||cc>=C)?0:(P.reg[rr*C+cc]!==rg?'2.5px':'.5px');
-    const bt=side(r-1,c),bl=side(r,c-1);
-    out.push(`<div class="cell${P.givens[i]?' g':''}" data-i="${i}" role="gridcell" style="border-top-width:${bt||0};border-left-width:${bl||0};${bt==='2.5px'?'border-top-color:var(--ink);':''}${bl==='2.5px'?'border-left-color:var(--ink);':''}"></div>`);
-  }
-  b.innerHTML=out.join('');
-  sizeFont();
-}
-function sizeFont(){const w=$('board').clientWidth/P.C;$('board').style.setProperty('--fs',Math.round(w*.55)+'px');$('board').style.setProperty('--ns',Math.max(9,Math.round(w*.24))+'px')}
-const ro=new ResizeObserver(()=>{if(P)sizeFont()});ro.observe($('board'));
-
-function conflicts(){
-  const bad=new Set();if(!$('live').checked)return bad;
-  for(let i=0;i<G.n;i++){const v=vals[i];if(!v)continue;
-    if(v>P.regions[P.reg[i]].length)bad.add(i);
-    for(const j of G.nb8[i])if(vals[j]===v){bad.add(i);bad.add(j)}
-    for(const j of P.regions[P.reg[i]])if(j!==i&&vals[j]===v){bad.add(i);bad.add(j)}}
-  return bad;
-}
-function render(marked){
-  const bad=conflicts(),sv=sel>=0?vals[sel]:0,sm=sel>=0?marks[sel]:0;
-  document.querySelectorAll('#board .cell').forEach(el=>{
-    const i=+el.dataset.i,v=vals[i];
-    el.classList.toggle('sel',i===sel);
-    el.classList.toggle('same',!!sv&&v===sv);
-    el.classList.toggle('bad',!P.givens[i]&&(bad.has(i)||!!(marked&&marked.has(i))));
-    const m=marks[i];el.classList.toggle('mkd',!!m);el.classList.toggle('samemk',!!sm&&m===sm&&i!==sel);
-    if(m)el.style.setProperty('--mc',`var(--m${m})`);
-    const mk=m?`<span class="mk s${m}"></span>`:'';
-    if(v)el.innerHTML=mk+v;
-    else if(notes[i]){let h=mk+'<div class="notes">';for(let k=1;k<=5;k++)h+=`<span>${notes[i]&(1<<k)?k:''}</span>`;el.innerHTML=h+'</div>'}
-    else el.innerHTML=mk;
-  });
-  const size=sel>=0?P.regions[P.reg[sel]].length:5;
-  document.querySelectorAll('#pad button').forEach(b=>{const v=+b.dataset.v;b.disabled=markMode?false:(v>size||(sel>=0&&!!P.givens[sel]));
-    // mark digit as done when it is placed in every region that needs it
-    let need=0,have=0;for(const r of P.regions)if(r.length>=v){need++;if(r.some(j=>vals[j]===v))have++}b.classList.toggle('done',need===have)});
-}
-function push(){hist.push({vals:vals.slice(),notes:notes.slice(),marks:marks.slice()});if(hist.length>300)hist.shift()}
-
-function enter(v){
-  if(sel<0||solved)return;
-  // kleurmodus: zelfde kleur = zelfde (nog onbekende) cijfer; werkt ook op gegeven cijfers
-  if(markMode){push();marks[sel]=marks[sel]===v?0:v;render();save();return}
-  if(P.givens[sel])return;
-  if(v>P.regions[P.reg[sel]].length)return;
-  push();
-  if(noteMode&&!vals[sel]){notes[sel]^=1<<v}
-  else{
-    vals[sel]=vals[sel]===v?0:v;
-    if(vals[sel]){notes[sel]=0;for(const j of G.nb8[sel])notes[j]&=~(1<<v);for(const j of P.regions[P.reg[sel]])notes[j]&=~(1<<v)}
-  }
-  msg('');render();checkWin();save();
-}
-function erase(){if(sel<0||solved)return;if(markMode){push();marks[sel]=0;render();save();return}if(P.givens[sel])return;push();vals[sel]=0;notes[sel]=0;render();save()}
-function undo(){const h=hist.pop();if(!h)return;vals=h.vals;notes=h.notes;marks=h.marks||marks;render();save()}
-function checkWin(){
-  if(vals.every((v,i)=>v===P.solution[i])){solved=true;save();showWin()}
-}
-function showWin(){
-  sel=-1;render();
-  $('overin').innerHTML=`<h2>Opgelost!</h2><p>${LEVELS[P.diff].label} in ${fmt(secs)}</p><button class="btn" id="bNext">Volgende puzzel</button>`;
-  $('over').hidden=false;
-  const bs=store.get('tect-best')||{};if(!bs[P.diff]||secs<bs[P.diff]){bs[P.diff]=secs;store.set('tect-best',bs)}
-  $('bNext').onclick=()=>newPuzzle(P.diff);
-}
-function check(){
-  const wrong=new Set();let empty=0;
-  for(let i=0;i<G.n;i++){if(!vals[i])empty++;else if(vals[i]!==P.solution[i])wrong.add(i)}
-  render(wrong);
-  msg(wrong.size?`${wrong.size} ${wrong.size===1?'cijfer klopt':'cijfers kloppen'} niet (rood).`:`Alles klopt tot nu toe. Nog ${empty} leeg.`);
-}
-function hint(){
-  if(solved)return;
-  // fix a wrong cell first, else reveal the most constrained empty cell
-  let target=-1;
-  for(let i=0;i<G.n;i++)if(vals[i]&&vals[i]!==P.solution[i]){target=i;break}
-  if(target<0){
-    let best=9;
-    for(let i=0;i<G.n;i++){if(vals[i])continue;let m=((1<<(P.regions[P.reg[i]].length+1))-1)&~1;
-      for(const j of G.nb8[i])if(vals[j])m&=~(1<<vals[j]);for(const j of P.regions[P.reg[i]])if(vals[j])m&=~(1<<vals[j]);
-      let c=0;for(let k=1;k<=5;k++)if(m&(1<<k))c++;if(c<best){best=c;target=i}}
-  }
-  if(target<0)return;
-  push();vals[target]=P.solution[target];notes[target]=0;sel=target;secs+=30;
-  render();const el=document.querySelector(`.cell[data-i="${target}"]`);el.classList.remove('hint');void el.offsetWidth;el.classList.add('hint');
-  msg('Hint geplaatst (+30 s).');checkWin();save();
-}
-
-$('board').addEventListener('pointerdown',e=>{const c=e.target.closest('.cell');if(!c||solved)return;sel=+c.dataset.i;render()});
-$('pad').addEventListener('click',e=>{const b=e.target.closest('button');if(b)enter(+b.dataset.v)});
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)newPuzzle(+b.dataset.d)});
-function setMode(n,m){noteMode=n;markMode=m;$('bNote').setAttribute('aria-pressed',n);$('bMark').setAttribute('aria-pressed',m);$('pad').classList.toggle('markmode',m);if(P)render()}
-$('bNote').onclick=()=>setMode(!noteMode,false);
-$('bMark').onclick=()=>setMode(false,!markMode);
-$('bErase').onclick=erase;$('bUndo').onclick=undo;$('bHint').onclick=hint;$('bCheck').onclick=check;
-$('bNew').onclick=()=>newPuzzle(P?P.diff:3);
-$('bReset').onclick=()=>{if(!P)return;push();vals=P.givens.slice();notes=new Array(G.n).fill(0);marks=new Array(G.n).fill(0);solved=false;secs=0;$('over').hidden=true;render();save();msg('Puzzel leeggemaakt.')};
-$('live').onchange=()=>{store.set('tect-live',$('live').checked);render()};
-$('bLoad').onclick=()=>{
-  const m=$('codeIn').value.trim().toUpperCase().match(/^N?\s*([1-9])\s*-\s*(\d{1,6})$/);
-  if(!m){msg('Ongeldige code. Voorbeeld: N5-48213');return}
-  newPuzzle(+m[1],+m[2]);$('codeIn').value='';
-};
-document.addEventListener('keydown',e=>{
-  if(e.target.tagName==='INPUT'||!P)return;
-  if(e.key>='1'&&e.key<='5'){enter(+e.key);return}
-  if(e.key==='Backspace'||e.key==='Delete'||e.key==='0'){erase();return}
-  if(e.key==='n'||e.key==='N'){$('bNote').click();return}
-  if(e.key==='k'||e.key==='K'){$('bMark').click();return}
-  if((e.ctrlKey||e.metaKey)&&e.key==='z'){undo();e.preventDefault();return}
-  const mv={ArrowUp:-P.C,ArrowDown:P.C,ArrowLeft:-1,ArrowRight:1}[e.key];
-  if(mv!=null){e.preventDefault();if(sel<0)sel=0;else{const ns=sel+mv;if(ns>=0&&ns<G.n&&!(Math.abs(mv)===1&&Math.floor(ns/P.C)!==Math.floor(sel/P.C)))sel=ns}render()}
-});
-
-const lv=store.get('tect-live');if(lv===false)$('live').checked=false;
-const sg=store.get('tect-game');
-if(sg&&sg.puzzle&&LEVELS[sg.puzzle.diff]&&sg.vals&&sg.vals.length===sg.puzzle.givens.length)load(sg.puzzle,sg);
-else newPuzzle(LEVELS[store.get('tect-diff')]?store.get('tect-diff'):3);
-pump();
+status('tect-game','tect-best','st-t');status('bin-game','bin-best','st-b');
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script></body></html>

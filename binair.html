@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Binair</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#16181d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Puzzels">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f6,#121418);--paper:light-dark(#ffffff,#1c1f26);--ink:light-dark(#16181d,#eceef2);--mute:light-dark(#6b7080,#9aa0ad);--thin:light-dark(#cfd3da,#3a3f4b);--acc:light-dark(#2447e8,#7d95ff);--accs:light-dark(#e3e9ff,#26305a);--bad:light-dark(#d9302c,#ff7a72);--badbg:light-dark(#fde7e6,#4a2020)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:560px;margin:0 auto;padding:14px 14px 28px}
+.back{display:inline-flex;align-items:center;min-height:36px;color:var(--mute);text-decoration:none;font-size:14px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:30px;line-height:1.05;margin:0 0 2px;font-weight:700;letter-spacing:-.01em}
+.meta{color:var(--mute);font-size:14px;display:flex;gap:12px;align-items:center}
+.timer{font-variant-numeric:tabular-nums;font-weight:500;color:var(--ink)}
+.lvl{font-size:13px;color:var(--mute);margin-top:10px}
+.tabs{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;margin:6px 0 12px}
+.tabs button{border:1.5px solid var(--thin);background:var(--paper);border-radius:9px;min-height:44px;font-size:16px;font-weight:500;padding:0}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.boardbox{position:relative;display:flex;justify-content:center;margin:4px 0 14px}
+.board{display:grid;gap:2px;background:var(--thin);border:3px solid var(--ink);border-radius:6px;padding:2px;width:100%;touch-action:manipulation;user-select:none;-webkit-user-select:none;box-shadow:0 10px 30px -18px rgba(0,0,0,.5)}
+.cell{aspect-ratio:1;display:grid;place-items:center;background:var(--paper);border-radius:3px;font-weight:500;font-size:var(--fs);line-height:1;color:var(--acc)}
+.cell.g{color:var(--ink);font-weight:700;background:light-dark(#eef0f3,#262a33)}
+.cell.bad{color:var(--bad);background:var(--badbg)}
+.cell.hint{animation:pop .5s}
+.cell.mid-r{box-shadow:2px 0 0 var(--mute)}.cell.mid-b{box-shadow:0 2px 0 var(--mute)}.cell.mid-r.mid-b{box-shadow:2px 0 0 var(--mute),0 2px 0 var(--mute),2px 2px 0 var(--mute)}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+.over{position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 82%,transparent);border-radius:6px;text-align:center;padding:20px}
+.over[hidden]{display:none}
+.over h2{font-size:32px;margin:0 0 4px;line-height:1.1}
+.over p{margin:0 0 14px;color:var(--mute)}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px}
+.acts button{min-height:56px;border:0;border-radius:12px;background:transparent;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--ink)}
+.acts button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.row{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;align-items:center}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--paper);font-weight:500}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--thin)}
+.row input[type=text]{flex:1 1 120px;min-height:44px;border-radius:10px;border:1.5px solid var(--thin);background:var(--paper);color:var(--ink);font:16px Lexend,sans-serif;padding:0 12px;text-transform:uppercase}
+label.tg{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);min-height:44px}
+label.tg input{width:20px;height:20px;accent-color:var(--acc)}
+.msg{min-height:22px;font-size:14px;color:var(--mute);margin-top:8px;text-align:center}
+details{margin-top:18px;background:var(--paper);border-radius:12px;padding:4px 16px;font-size:15px}
+summary{min-height:44px;display:flex;align-items:center;font-weight:500;cursor:pointer}
+details li{color:var(--mute)}
+</style></head><body>
+<div class="wrap">
+<a class="back" href="./">‹ Alle puzzels</a>
+<header><h1>Binair</h1><div class="meta"><span id="code"></span><span class="timer" id="timer">0:00</span></div></header>
+<div class="lvl">Niveau (1 = makkelijk, 9 = zwaarst)</div>
+<div class="tabs" id="tabs"></div>
+<div class="boardbox"><div class="board" id="board" role="grid" aria-label="Speelbord"></div>
+<div class="over" id="over" hidden><div id="overin"></div></div></div>
+<div class="acts">
+ <button id="bUndo"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>Terug</button>
+ <button id="bHint"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0012 3z"/></svg>Hint</button>
+ <button id="bCheck"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>Controleer</button>
+</div>
+<div class="msg" id="msg" aria-live="polite"></div>
+<div class="row">
+ <button class="btn" id="bNew">Nieuwe puzzel</button>
+ <button class="btn ghost" id="bReset">Opnieuw</button>
+ <label class="tg"><input type="checkbox" id="live" checked>Toon botsingen</label>
+</div>
+<div class="row">
+ <input type="text" id="codeIn" placeholder="Code, bv. B5-48213" aria-label="Puzzelcode" autocomplete="off">
+ <button class="btn ghost" id="bLoad">Speel code</button>
+</div>
+<details><summary>Spelregels en tips</summary>
+<ul>
+<li>Vul elk vakje met een 0 of een 1. Tik op een vakje: leeg → 0 → 1 → leeg.</li>
+<li>Elke rij en kolom heeft evenveel nullen als enen.</li>
+<li>Nooit meer dan twee dezelfde cijfers naast of onder elkaar.</li>
+<li>Geen twee rijen zijn gelijk, en geen twee kolommen.</li>
+<li>Niveau 1–3: paren, gaten en tellen. Niveau 4–7: ook een rij doorrekenen ("waar kan de laatste 1 nog?"). Niveau 8–9: ook "deze rij mag niet gelijk worden aan die volle rij".</li>
+<li>Per niveau staan er steeds een paar puzzels klaar, dus je kunt ook offline verder.</li>
+</ul></details>
+</div>
+<script src="binair-engine.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const DIFFS=[1,2,3,4,5,6,7,8,9],POOL=3,PK='bin-pool',GK='bin-game';
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let P=null,vals=[],hist=[],secs=0,solved=false,tick=null,want=null;
+
+$('tabs').innerHTML=DIFFS.map(d=>`<button data-d="${d}" aria-pressed="false">${d}</button>`).join('');
+function msg(t){$('msg').textContent=t||''}
+function fmt(s){const m=Math.floor(s/60),x=s%60;return m+':'+String(x).padStart(2,'0')}
+function startTimer(){clearInterval(tick);tick=setInterval(()=>{if(!solved&&!document.hidden){secs++;$('timer').textContent=fmt(secs);if(secs%5===0)save()}},1000)}
+
+// ===== achtergrond-maker en voorraad =====
+let worker=null,wq=[],wbusy=null;
+try{worker=new Worker('binair-worker.js');worker.onmessage=e=>{const j=wbusy;wbusy=null;j.done(e.data.p);pump()};worker.onerror=()=>{worker=null;if(wbusy){const j=wbusy;wbusy=null;wq.unshift(j);pump()}}}catch(e){worker=null}
+function pump(){
+  if(wbusy)return;if(!wq.length)fillPool();if(!wq.length)return;
+  wbusy=wq.shift();
+  if(worker)worker.postMessage({diff:wbusy.diff,seed:wbusy.seed});
+  else setTimeout(()=>{const j=wbusy;wbusy=null;j.done(generate(j.diff,j.seed));pump()},30);
+}
+const rnd=()=>1+Math.floor(Math.random()*99999);
+function fillPool(){
+  const pool=store.get(PK)||{},cur=P?P.diff:3;
+  for(const d of [cur,...DIFFS.filter(x=>x!==cur)])if((pool[d]||[]).length<POOL){
+    wq.push({diff:d,seed:rnd(),done:p=>{if(!p)return;const pl=store.get(PK)||{};(pl[d]=pl[d]||[]).push(p);store.set(PK,pl);if(want===d){want=null;newPuzzle(d)}}});return}
+}
+function newPuzzle(diff,seed){
+  if(seed==null){
+    const pool=store.get(PK)||{};
+    if(pool[diff]&&pool[diff].length){const p=pool[diff].shift();store.set(PK,pool);want=null;load(p,null);save();pump();return}
+    seed=rnd();want=diff;
+  }else want=null;
+  msg('Puzzel maken…');
+  wq.unshift({diff,seed,done:p=>{if(want!==null&&want!==diff)return;want=null;if(!p){msg('Kon geen puzzel maken, probeer opnieuw.');return}load(p,null);msg('');save()}});pump();
+}
+
+function load(p,state){
+  P=p;vals=state?state.vals:p.givens.slice();hist=[];secs=state?state.secs:0;solved=state?state.solved:false;
+  $('timer').textContent=fmt(secs);$('code').textContent='B'+p.diff+'-'+p.seed;
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.d===p.diff));
+  store.set('bin-diff',p.diff);build();render();startTimer();
+  if(solved)showWin();else $('over').hidden=true;
+}
+function save(){if(P)store.set(GK,{puzzle:P,vals,secs,solved})}
+function build(){
+  const n=P.n,b=$('board');
+  b.style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;b.style.maxWidth=(n*52)+'px';
+  // dunne extra lijn door het midden helpt bij het tellen
+  const h=n/2;let out='';
+  for(let i=0;i<n*n;i++){const r=Math.floor(i/n),c=i%n;
+    out+=`<div class="cell${P.givens[i]>=0?' g':''}${c===h-1?' mid-r':''}${r===h-1?' mid-b':''}" data-i="${i}" role="gridcell"></div>`}
+  b.innerHTML=out;sizeFont();
+}
+function sizeFont(){$('board').style.setProperty('--fs',Math.round($('board').clientWidth/P.n*.55)+'px')}
+new ResizeObserver(()=>{if(P)sizeFont()}).observe($('board'));
+
+function conflicts(){
+  const bad=new Set(),n=P.n;if(!$('live').checked)return bad;
+  const L=lines(n),full=[];
+  L.forEach((ln,li)=>{
+    let o=0,z=0;for(const k of ln){if(vals[k]===1)o++;else if(vals[k]===0)z++}
+    if(o*2>n)ln.forEach(k=>{if(vals[k]===1)bad.add(k)});
+    if(z*2>n)ln.forEach(k=>{if(vals[k]===0)bad.add(k)});
+    for(let i=2;i<n;i++){const a=vals[ln[i]];if(a>=0&&a===vals[ln[i-1]]&&a===vals[ln[i-2]])[ln[i],ln[i-1],ln[i-2]].forEach(k=>bad.add(k))}
+    if(ln.every(k=>vals[k]>=0)){const key=(li<n?'r':'c')+ln.map(k=>vals[k]).join('');const prev=full.find(f=>f.key===key);if(prev){prev.ln.forEach(k=>bad.add(k));ln.forEach(k=>bad.add(k))}else full.push({key,ln})}
+  });
+  return bad;
+}
+function render(marked){
+  const bad=conflicts();
+  document.querySelectorAll('#board .cell').forEach(el=>{const i=+el.dataset.i,v=vals[i];
+    el.textContent=v>=0?v:'';
+    el.classList.toggle('bad',P.givens[i]<0&&(bad.has(i)||!!(marked&&marked.has(i))))});
+}
+function push(){hist.push(vals.slice());if(hist.length>500)hist.shift()}
+function tap(i){
+  if(solved||P.givens[i]>=0)return;push();
+  vals[i]=vals[i]<0?0:vals[i]===0?1:-1;msg('');render();checkWin();save();
+}
+function checkWin(){if(vals.every((v,i)=>v===P.solution[i])){solved=true;save();showWin()}}
+function showWin(){
+  render();$('overin').innerHTML=`<h2>Opgelost!</h2><p>Niveau ${P.diff} in ${fmt(secs)}</p><button class="btn" id="bNext">Volgende puzzel</button>`;
+  $('over').hidden=false;const bs=store.get('bin-best')||{};if(!bs[P.diff]||secs<bs[P.diff]){bs[P.diff]=secs;store.set('bin-best',bs)}
+  $('bNext').onclick=()=>newPuzzle(P.diff);
+}
+function check(){
+  const wrong=new Set();let empty=0;
+  vals.forEach((v,i)=>{if(v<0)empty++;else if(v!==P.solution[i])wrong.add(i)});
+  render(wrong);msg(wrong.size?`${wrong.size} ${wrong.size===1?'vakje klopt':'vakjes kloppen'} niet (rood).`:`Alles klopt tot nu toe. Nog ${empty} leeg.`);
+}
+function hint(){
+  if(solved)return;let t=-1;
+  for(let i=0;i<vals.length;i++)if(vals[i]>=0&&vals[i]!==P.solution[i]){t=i;break}
+  if(t<0){
+    // een vakje dat nu met de makkelijkste stap te vinden is
+    const before=vals.slice();
+    for(let lv=1;lv<=5&&t<0;lv++){const g=vals.map((v,i)=>v>=0&&v===P.solution[i]?v:-1);
+      const r=logicSolve(P.n,g,lv);if(r.grid)for(let i=0;i<g.length;i++)if(before[i]<0&&r.grid[i]>=0){t=i;break}}
+    if(t<0)t=vals.findIndex(v=>v<0);
+  }
+  if(t<0)return;push();vals[t]=P.solution[t];secs+=30;render();
+  const el=document.querySelector(`.cell[data-i="${t}"]`);el.classList.remove('hint');void el.offsetWidth;el.classList.add('hint');
+  msg('Hint geplaatst (+30 s).');checkWin();save();
+}
+
+$('board').addEventListener('pointerdown',e=>{const c=e.target.closest('.cell');if(c)tap(+c.dataset.i)});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)newPuzzle(+b.dataset.d)});
+$('bUndo').onclick=()=>{const h=hist.pop();if(!h)return;vals=h;render();save()};
+$('bHint').onclick=hint;$('bCheck').onclick=check;
+$('bNew').onclick=()=>newPuzzle(P?P.diff:3);
+$('bReset').onclick=()=>{if(!P)return;push();vals=P.givens.slice();solved=false;secs=0;$('over').hidden=true;render();save();msg('Puzzel leeggemaakt.')};
+$('live').onchange=()=>{store.set('bin-live',$('live').checked);render()};
+$('bLoad').onclick=()=>{
+  const m=$('codeIn').value.trim().toUpperCase().match(/^B?\s*([1-9])\s*-\s*(\d{1,6})$/);
+  if(!m){msg('Ongeldige code. Voorbeeld: B5-48213');return}
+  newPuzzle(+m[1],+m[2]);$('codeIn').value='';
+};
+if(store.get('bin-live')===false)$('live').checked=false;
+const sg=store.get(GK);
+if(sg&&sg.puzzle&&BLEVELS[sg.puzzle.diff]&&sg.vals)load(sg.puzzle,sg);
+else newPuzzle(BLEVELS[store.get('bin-diff')]?store.get('bin-diff'):3);
+pump();
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script></body></html>
