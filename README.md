@@ -1,6 +1,6 @@
 # Puzzels
 
-Logische puzzels voor op de telefoon, met niveaus 1–9 zoals in de Denksport-boekjes: Tectonic (Suguru), Binair, Hashi, Hanjie, Lingo en de Letterbijenkorf.
+Logische puzzels voor op de telefoon, met niveaus 1–9 zoals in de Denksport-boekjes: Tectonic (Suguru), Binair, Hashi, Hanjie, Lingo, de Letterbijenkorf en de Codekraker.
 
 - Speel: https://robertwkorpershoek.github.io/tectonic/
 - Werkt offline: open de site één keer met internet en zet hem op je beginscherm.
@@ -8,5 +8,5 @@ Logische puzzels voor op de telefoon, met niveaus 1–9 zoals in de Denksport-bo
 
 ## Bronnen
 
-- Lingo- en Letterbijenkorf-woorden: [OpenTaal-woordenlijst](https://github.com/OpenTaal/opentaal-wordlist) (BSD / CC BY 3.0).
+- Lingo-, Letterbijenkorf- en Codekraker-woorden: [OpenTaal-woordenlijst](https://github.com/OpenTaal/opentaal-wordlist) (BSD / CC BY 3.0).
 - Keuze van Lingo-oplossingen en gewone bijenkorfwoorden op basis van [FrequencyWords](https://github.com/hermitdave/FrequencyWords) van Hermit Dave (CC BY-SA 4.0).
