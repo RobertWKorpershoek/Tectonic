@@ -1,12 +1,12 @@
 # Puzzels
 
-Logische puzzels voor op de telefoon, met niveaus 1–9 zoals in de Denksport-boekjes: Tectonic (Suguru), Binair en Lingo.
+Logische puzzels voor op de telefoon, met niveaus 1–9 zoals in de Denksport-boekjes: Tectonic (Suguru), Binair, Hashi, Hanjie, Lingo en de Letterbijenkorf.
 
 - Speel: https://robertwkorpershoek.github.io/tectonic/
 - Werkt offline: open de site één keer met internet en zet hem op je beginscherm.
-- `index.html` is het beginscherm, `tectonic.html` en `binair.html` de puzzels; `sw.js` bewaart alles voor offline gebruik (verhoog `VERSION` bij elke wijziging).
+- `index.html` is het beginscherm, elk spel heeft een eigen `.html` (en vaak een `-engine.js` die de puzzels maakt); `shell.js`/`shell.css` zijn gedeeld; `sw.js` bewaart alles voor offline gebruik (verhoog `VERSION` bij elke wijziging).
 
 ## Bronnen
 
-- Lingo-woorden: [OpenTaal-woordenlijst](https://github.com/OpenTaal/opentaal-wordlist) (BSD / CC BY 3.0).
-- Keuze van de Lingo-oplossingen op basis van [FrequencyWords](https://github.com/hermitdave/FrequencyWords) van Hermit Dave (CC BY-SA 4.0).
+- Lingo- en Letterbijenkorf-woorden: [OpenTaal-woordenlijst](https://github.com/OpenTaal/opentaal-wordlist) (BSD / CC BY 3.0).
+- Keuze van Lingo-oplossingen en gewone bijenkorfwoorden op basis van [FrequencyWords](https://github.com/hermitdave/FrequencyWords) van Hermit Dave (CC BY-SA 4.0).

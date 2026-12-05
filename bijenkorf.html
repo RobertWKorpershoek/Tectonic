@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Letterbijenkorf</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#16181d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Puzzels">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f6,#121418);--paper:light-dark(#ffffff,#1c1f26);--ink:light-dark(#16181d,#eceef2);--mute:light-dark(#6b7080,#9aa0ad);--thin:light-dark(#cfd3da,#3a3f4b);--acc:light-dark(#2447e8,#7d95ff);--honey:#f5b700;--hex:light-dark(#e4e7ec,#2b303a)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:520px;margin:0 auto;padding:14px 14px 24px}
+.back{display:inline-flex;align-items:center;min-height:36px;color:var(--mute);text-decoration:none;font-size:14px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:28px;line-height:1.05;margin:0 0 2px;font-weight:700}
+.meta{color:var(--mute);font-size:14px}
+.modes{display:flex;gap:8px;margin:12px 0}
+.modes button{flex:1;min-height:40px;border-radius:10px;border:1.5px solid var(--thin);background:var(--paper);font-size:14px;font-weight:500}
+.modes button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.rank{display:flex;align-items:center;gap:10px;font-size:14px}
+.rank b{min-width:96px}
+.bar{flex:1;height:8px;border-radius:4px;background:var(--thin);position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--honey);border-radius:4px}
+.found{background:var(--paper);border-radius:12px;padding:10px 12px;margin:12px 0;min-height:48px;font-size:14px;color:var(--mute)}
+.found summary{cursor:pointer;min-height:28px;display:flex;align-items:center}
+.found .list{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;color:var(--ink);text-transform:lowercase}
+.found .pg{font-weight:700;color:var(--acc)}
+.found .ex{color:var(--mute);font-style:italic}
+.word{height:48px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-top:6px}
+.word .c{color:var(--honey)}
+.word.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.msg{min-height:24px;font-size:14px;color:var(--mute);text-align:center}
+.hive{position:relative;width:min(100%,300px);aspect-ratio:1/1.04;margin:4px auto 8px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.hive button{position:absolute;width:33%;aspect-ratio:1/1.1547;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);border:0;background:var(--hex);font-size:30px;font-weight:700;text-transform:uppercase;transform:translate(-50%,-50%);aspect-ratio:1.1547/1}
+.hive button.mid{background:var(--honey);color:#16181d}
+.hive button:active{filter:brightness(.9)}
+.ctrls{display:flex;gap:10px;justify-content:center}
+.ctrls button{min-height:48px;min-width:88px;padding:0 16px;border-radius:24px;border:1.5px solid var(--thin);background:var(--paper);font-size:15px;font-weight:500}
+.btns{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--thin);background:transparent;color:var(--ink);font-weight:500}
+.btns input{flex:1 1 120px;min-height:44px;border-radius:10px;border:1.5px solid var(--thin);background:var(--paper);color:var(--ink);font:16px Lexend,sans-serif;padding:0 12px;text-transform:uppercase}
+details.rules{margin-top:18px;background:var(--paper);border-radius:12px;padding:4px 16px;font-size:15px}
+details.rules summary{min-height:44px;display:flex;align-items:center;font-weight:500;cursor:pointer}
+details.rules li,details.rules p{color:var(--mute)}
+</style></head><body>
+<div class="wrap">
+<a class="back" href="./">‹ Alle puzzels</a>
+<header><h1>Letterbijenkorf</h1><div class="meta" id="code"></div></header>
+<div class="modes"><button id="mDay" aria-pressed="true">Van vandaag</button><button id="mFree" aria-pressed="false">Vrij spelen</button></div>
+<div class="rank"><b id="rank">Beginner</b><div class="bar"><i id="barI" style="width:0"></i></div><span id="pts">0</span></div>
+<details class="found" id="found"><summary id="foundSum">Nog geen woorden gevonden</summary><div class="list" id="list"></div></details>
+<div class="word" id="word" aria-live="polite"></div>
+<div class="msg" id="msg" aria-live="polite"></div>
+<div class="hive" id="hive"></div>
+<div class="ctrls"><button id="bDel">Wis</button><button id="bShuf" aria-label="Letters husselen">↻</button><button id="bEnter">Enter</button></div>
+<div class="btns">
+ <input type="text" id="codeIn" placeholder="Code, bv. K-1234" aria-label="Puzzelcode" autocomplete="off">
+ <button class="btn" id="bLoad">Speel code</button>
+ <button class="btn" id="bGive">Toon oplossing</button>
+</div>
+<details class="rules"><summary>Spelregels</summary>
+<ul>
+<li>Maak woorden van minstens 4 letters met de letters uit de korf. De gele middelste letter moet er altijd in zitten. Letters mag je vaker gebruiken.</li>
+<li>Punten: 4 letters = 1 punt, langer = 1 punt per letter. Een woord met alle 7 letters is een <b>bingo</b>: 7 punten extra.</li>
+<li>Elk bestaand woord telt mee. De rang (tot "Bijenkoningin") gaat over de gewone woorden. Zeldzame woorden zijn bonus en staan cursief.</li>
+<li>"Van vandaag" is voor iedereen dezelfde korf, ook offline. In "Vrij spelen" geeft nog een tik op de knop een nieuwe korf.</li>
+</ul>
+<p style="font-size:12px">Woordenlijst: OpenTaal (opentaal.org, BSD/CC BY 3.0). Gewone woorden op basis van FrequencyWords door Hermit Dave (CC BY-SA 4.0).</p>
+</details>
+</div>
+<script src="bee-words.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const ALL=BEE_ALL.split(' '),CORE=new Set(BEE_CORE.split(' ')),PUZ=BEE_PUZ.split(' ');
+const RANKS=[[0,'Beginner'],[.05,'Goed begin'],[.15,'Op dreef'],[.3,'Sterk'],[.5,'Geweldig'],[.7,'Meesterlijk'],[1,'Bijenkoningin']];
+const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
+const pts=w=>(w.length===4?1:w.length)+(new Set(w).size===7?7:0);
+let G=null,cur='',outer=[];
+
+function open(idx,daily){
+  idx=((idx%PUZ.length)+PUZ.length)%PUZ.length;
+  const p=PUZ[idx],letters=p.slice(0,7),mid=p[7],L=new Set(letters);
+  const valid=ALL.filter(w=>w.includes(mid)&&[...w].every(c=>L.has(c)));
+  const core=valid.filter(w=>CORE.has(w));
+  const key=daily?'bee-day':'bee-free',prev=store.get(key);
+  G=(prev&&prev.idx===idx)?prev:{idx,daily,found:[],given:false};
+  G.letters=letters;G.mid=mid;G.valid=new Set(valid);G.core=core;G.max=core.reduce((s,w)=>s+pts(w),0);
+  outer=[...letters].filter(c=>c!==mid);cur='';
+  store.set('bee-last',daily?'day':'free');save();draw();
+}
+function save(){store.set(G.daily?'bee-day':'bee-free',{idx:G.idx,daily:G.daily,found:G.found,given:G.given,day:today()})}
+function score(){return G.found.reduce((s,w)=>s+pts(w),0)}
+function draw(){
+  $('mDay').setAttribute('aria-pressed',G.daily);$('mFree').setAttribute('aria-pressed',!G.daily);
+  $('code').textContent=G.daily?'Vandaag':'K-'+G.idx;
+  const pos=[[50,50],[50,17],[79,33.5],[79,66.5],[50,83],[21,66.5],[21,33.5]];
+  $('hive').innerHTML=[G.mid,...outer].map((c,i)=>`<button class="${i?'':'mid'}" data-c="${c}" style="left:${pos[i][0]}%;top:${pos[i][1]}%">${c}</button>`).join('');
+  const s=score(),f=G.max?s/G.max:0;let r=RANKS[0][1];for(const [t,n] of RANKS)if(f>=t)r=n;
+  $('rank').textContent=r;$('pts').textContent=s;$('barI').style.width=Math.min(100,f*100)+'%';
+  const fs=G.found.slice().sort();
+  $('foundSum').textContent=G.found.length?`${G.found.length} ${G.found.length===1?'woord':'woorden'} gevonden`+(G.given?' (oplossing getoond)':''):'Nog geen woorden gevonden';
+  let html=fs.map(w=>`<span class="${new Set(w).size===7?'pg':''}${CORE.has(w)?'':' ex'}">${w}</span>`).join('');
+  if(G.given){const miss=G.core.filter(w=>!G.found.includes(w)).sort();if(miss.length)html+=`<div style="width:100%;color:var(--mute);margin-top:6px">Gemist:</div>`+miss.map(w=>`<span style="color:var(--mute)">${w}</span>`).join('')}
+  $('list').innerHTML=html;
+  drawWord();
+}
+function drawWord(){$('word').innerHTML=[...cur].map(c=>c===G.mid?`<span class="c">${c}</span>`:c).join('')}
+function msg(t){$('msg').textContent=t||'';clearTimeout(msg.t);if(t)msg.t=setTimeout(()=>$('msg').textContent='',2200)}
+function add(c){if(cur.length<20){cur+=c;drawWord()}}
+function enter(){
+  const w=cur,bad=t=>{msg(t);const el=$('word');el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')};
+  if(!w)return;
+  if(w.length<4)bad('Te kort: minstens 4 letters.');
+  else if(!w.includes(G.mid))bad(`De ${G.mid.toUpperCase()} moet erin zitten.`);
+  else if([...w].some(c=>!G.letters.includes(c)))bad('Die letter zit niet in de korf.');
+  else if(G.found.includes(w))bad('Die had je al.');
+  else if(!G.valid.has(w))bad('Dat woord ken ik niet.');
+  else{G.found.push(w);const p=pts(w);msg(new Set(w).size===7?`Bingo! +${p}`:CORE.has(w)?`+${p}`:`Zeldzaam woord, +${p}`);cur='';save();draw();return}
+  setTimeout(()=>{cur='';drawWord()},400);
+}
+$('hive').addEventListener('click',e=>{const b=e.target.closest('button');if(b)add(b.dataset.c)});
+$('bDel').onclick=()=>{cur=cur.slice(0,-1);drawWord()};
+$('bShuf').onclick=()=>{for(let i=outer.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[outer[i],outer[j]]=[outer[j],outer[i]]}draw()};
+$('bEnter').onclick=enter;
+$('bGive').onclick=()=>{if(G.given)return;if(!confirmGive())return;G.given=true;save();draw();$('found').open=true};
+let giveArm=0;function confirmGive(){if(Date.now()-giveArm<3000)return true;giveArm=Date.now();msg('Tik nog een keer om de oplossing te tonen.');return false}
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==='Enter'){enter();e.preventDefault()}else if(e.key==='Backspace'){cur=cur.slice(0,-1);drawWord();e.preventDefault()}
+  else if(/^[a-zA-Z]$/.test(e.key)){const c=e.key.toLowerCase();if(G.letters.includes(c))add(c)}});
+const dayIdx=()=>{const r=mulberry32(today());r();return Math.floor(r()*PUZ.length)};
+$('mDay').onclick=()=>open(dayIdx(),true);
+$('mFree').onclick=()=>{const f=store.get('bee-free');if(!G.daily||!f||f.given)open(Math.floor(Math.random()*PUZ.length),false);else open(f.idx,false)};
+$('bLoad').onclick=()=>{const m=$('codeIn').value.trim().toUpperCase().match(/^K?\s*-?\s*(\d{1,6})$/);if(!m){msg('Ongeldige code. Voorbeeld: K-1234');return}open(+m[1],false);$('codeIn').value=''};
+if(store.get('bee-last')==='free'&&store.get('bee-free'))open(store.get('bee-free').idx,false);else open(dayIdx(),true);
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script></body></html>

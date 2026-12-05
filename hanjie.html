@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Hanjie</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#16181d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Puzzels">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shell.css">
+<style>
+.board{display:grid;width:100%;touch-action:none;user-select:none;-webkit-user-select:none;font-size:var(--fs);line-height:1.05}
+.cl{display:flex;color:var(--ink);font-weight:500}
+.cl.col{flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:3px}
+.cl.rw{justify-content:flex-end;align-items:center;gap:.35em;padding-right:4px}
+.cl.done{color:var(--thin)}
+.cl.alt{background:light-dark(#e9ecf1,#20242c)}
+.grid{grid-column:2;grid-row:2;display:grid;background:var(--ink);gap:1px;border:2px solid var(--ink);align-self:start}
+.c{background:var(--paper);display:grid;place-items:center}
+.c.b{background:var(--ink)}
+.c.x::after{content:"";width:40%;height:40%;background:linear-gradient(45deg,transparent 44%,var(--mute) 44% 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,var(--mute) 44% 56%,transparent 56%)}
+.c.bad{background:var(--bad)}
+.solved .c.x::after{display:none}
+</style></head><body>
+<div class="wrap">
+<a class="back" href="./">‹ Alle puzzels</a>
+<header><h1>Hanjie</h1><div class="meta"><span id="code"></span><span class="timer" id="timer">0:00</span></div></header>
+<div class="lvl">Niveau (1 = makkelijk, 9 = zwaarst)</div>
+<div class="tabs" id="tabs"></div>
+<div class="boardbox"><div class="board" id="board"></div>
+<div class="over" id="over" hidden><div id="overin"></div></div></div>
+<div class="acts" style="--n:5">
+ <button id="mFill" aria-pressed="true"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" fill="currentColor"/></svg>Zwart</button>
+ <button id="mCross" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>Kruisje</button>
+ <button id="bUndo"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>Terug</button>
+ <button id="bHint"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0012 3z"/></svg>Hint</button>
+ <button id="bCheck"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>Controleer</button>
+</div>
+<div class="msg" id="msg" aria-live="polite"></div>
+<div class="row">
+ <button class="btn" id="bNew">Nieuwe puzzel</button>
+ <button class="btn ghost" id="bReset">Opnieuw</button>
+</div>
+<div class="row">
+ <input type="text" id="codeIn" placeholder="Code, bv. J5-48213" aria-label="Puzzelcode" autocomplete="off">
+ <button class="btn ghost" id="bLoad">Speel code</button>
+</div>
+<details><summary>Spelregels en tips</summary>
+<ul>
+<li>De getallen bij een rij of kolom zijn de lengtes van de zwarte blokken, in die volgorde. Tussen twee blokken zit minstens één wit vakje.</li>
+<li>Kies Zwart of Kruisje en tik of veeg over de vakjes. Met een kruisje markeer je wat zeker wit is.</li>
+<li>Een rij of kolom die klopt, wordt grijs.</li>
+<li>Niveau 1–6: elke rij is los op te lossen. Niveau 7–9: groter bord, en soms moet je vooruitdenken.</li>
+<li>De puzzels zijn abstracte vlekken, geen echte plaatjes.</li>
+</ul></details>
+</div>
+<script src="hanjie-engine.js"></script>
+<script src="shell.js"></script>
+<script>
+{
+let P=null,g=[],hist=[],mode=1,bad=null;
+const S=Shell({key:'hanjie',prefix:'J',worker:'hanjie-worker.js',generate,hasLevel:d=>!!JLEVELS[d],
+  load:(p,st)=>{P=p;g=st&&st.g?st.g:new Array(p.W*p.H).fill(0);hist=[];bad=null;build();render()},
+  state:()=>({g})});
+function build(){
+  const {W,H,rows,cols}=P,b=$('board');
+  const mr=Math.max(...rows.map(r=>r.length)),bw=b.clientWidth;
+  // eerst lettergrootte schatten, dan ruimte voor de getallen links, rest voor het rooster
+  let cell=Math.floor((bw-4)/(W+mr*0.62+0.4));
+  const fs=Math.max(9,Math.min(16,Math.round(cell*.56)));
+  const clueW=Math.ceil(mr*fs*0.95+6);
+  cell=Math.max(12,Math.floor((bw-clueW-4-(W-1))/W));
+  b.style.setProperty('--fs',fs+'px');
+  const gw=cell*W+(W-1)+4;
+  b.style.gridTemplateColumns=`${clueW}px ${gw}px`;b.style.justifyContent='center';
+  const tr=`repeat(${H},${cell}px)`,tc=`repeat(${W},${cell}px)`;
+  let h=`<div></div><div style="display:grid;grid-template-columns:${tc};column-gap:1px;padding:0 2px">`;
+  cols.forEach((c,i)=>h+=`<div class="cl col${i%2?' alt':''}" id="cc${i}">${c.map(x=>`<span>${x}</span>`).join('')}</div>`);
+  h+=`</div><div style="display:grid;grid-template-rows:${tr};row-gap:1px;padding:2px 0">`;
+  rows.forEach((r,i)=>h+=`<div class="cl rw${i%2?' alt':''}" id="rc${i}">${r.map(x=>`<span>${x}</span>`).join('')}</div>`);
+  h+=`</div><div class="grid" id="grid" style="grid-template-columns:${tc};grid-template-rows:${tr}">`;
+  for(let i=0;i<W*H;i++)h+=`<div class="c" data-i="${i}"></div>`;
+  b.innerHTML=h+'</div>';
+}
+function render(){
+  const {W,H,rows,cols}=P;
+  document.querySelectorAll('#grid .c').forEach(el=>{const i=+el.dataset.i;el.classList.toggle('b',g[i]===1);el.classList.toggle('x',g[i]===2);el.classList.toggle('bad',!!(bad&&bad.has(i)))});
+  const same=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
+  for(let r=0;r<H;r++)$('rc'+r).classList.toggle('done',same(cluesOf(Array.from({length:W},(_,c)=>g[r*W+c])),rows[r]));
+  for(let c=0;c<W;c++)$('cc'+c).classList.toggle('done',same(cluesOf(Array.from({length:H},(_,r)=>g[r*W+c])),cols[c]));
+  $('board').classList.toggle('solved',S.solved);
+}
+function checkWin(){if(g.every((v,i)=>(v===1)===(P.sol[i]===1))){S.win();render()}}
+// tekenen: de eerste aanraking bepaalt wat er gebeurt, slepen gaat alleen recht door
+let drag=null;
+function cellAt(x,y){const el=document.elementFromPoint(x,y);return el&&el.classList.contains('c')?+el.dataset.i:-1}
+$('board').addEventListener('pointerdown',e=>{if(S.solved)return;const i=cellAt(e.clientX,e.clientY);if(i<0)return;
+  const to=g[i]===mode?0:mode;hist.push(g.slice());drag={i0:i,to,axis:null};bad=null;paint(i);$('board').setPointerCapture(e.pointerId)});
+$('board').addEventListener('pointermove',e=>{if(!drag)return;let i=cellAt(e.clientX,e.clientY);if(i<0)return;
+  const W=P.W,r0=Math.floor(drag.i0/W),c0=drag.i0%W,r=Math.floor(i/W),c=i%W;
+  if(!drag.axis&&(r!==r0||c!==c0))drag.axis=r===r0?'h':'v';
+  if(drag.axis==='h')i=r0*W+c;else if(drag.axis==='v')i=r*W+c0;
+  const a=Math.min(i,drag.i0),b=Math.max(i,drag.i0),step=drag.axis==='v'?W:1;
+  for(let k=a;k<=b;k+=step)paint(k)});
+addEventListener('pointerup',()=>{if(!drag)return;drag=null;S.save();checkWin()});
+function paint(i){const t=drag.to;if(g[i]===t)return;if(t===0&&g[i]!==mode)return;g[i]=t;render()}
+function setMode(m){mode=m;$('mFill').setAttribute('aria-pressed',m===1);$('mCross').setAttribute('aria-pressed',m===2)}
+$('mFill').onclick=()=>setMode(1);$('mCross').onclick=()=>setMode(2);
+$('bUndo').onclick=()=>{const h=hist.pop();if(!h)return;g=h;bad=null;render();S.save()};
+$('bCheck').onclick=()=>{bad=new Set();g.forEach((v,i)=>{if(v===1&&P.sol[i]!==1||v===2&&P.sol[i]===1)bad.add(i)});render();
+  S.msg(bad.size?`${bad.size} ${bad.size===1?'vakje klopt':'vakjes kloppen'} niet (rood).`:'Alles klopt tot nu toe.')};
+$('bHint').onclick=()=>{if(S.solved)return;
+  let i=g.findIndex((v,i)=>v===1&&P.sol[i]!==1||v===2&&P.sol[i]===1);
+  if(i<0){const r=logicSolve(P.W,P.H,P.rows,P.cols,1,Uint8Array.from(g));i=g.findIndex((v,k)=>!v&&r.grid&&r.grid[k])}
+  if(i<0)i=g.findIndex(v=>!v);if(i<0)return;
+  hist.push(g.slice());g[i]=P.sol[i]===1?1:2;S.secs+=30;render();S.save();S.msg('Hint geplaatst (+30 s).');checkWin()};
+$('bReset').onclick=()=>{if(!P)return;hist.push(g.slice());g=g.map(()=>0);S.solved=false;S.secs=0;$('over').hidden=true;render();S.save()};
+let lastW=0;new ResizeObserver(()=>{const w=$('board').clientWidth;if(P&&Math.abs(w-lastW)>2){lastW=w;build();render()}}).observe($('board'));
+S.start();
+}
+</script></body></html>
