@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Lingo</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#16181d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Puzzels">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f6,#121418);--paper:light-dark(#ffffff,#1c1f26);--ink:light-dark(#16181d,#eceef2);--mute:light-dark(#6b7080,#9aa0ad);--thin:light-dark(#cfd3da,#3a3f4b);--acc:light-dark(#2447e8,#7d95ff);
+ --blue:#1f3fb4;--hit:#d9302c;--near:#f5b700;--miss:light-dark(#8a90a0,#4a505e);--key:light-dark(#e4e7ec,#2b303a)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:560px;margin:0 auto;padding:14px 14px 20px}
+.back{display:inline-flex;align-items:center;min-height:36px;color:var(--mute);text-decoration:none;font-size:14px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:30px;line-height:1.05;margin:0 0 2px;font-weight:700}
+.meta{color:var(--mute);font-size:14px}
+.lvl{font-size:13px;color:var(--mute);margin-top:10px}
+.tabs{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;margin:6px 0 10px}
+.tabs button{border:1.5px solid var(--thin);background:var(--paper);border-radius:9px;min-height:44px;font-size:16px;font-weight:500;padding:0}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.modes{display:flex;gap:8px;margin-bottom:12px}
+.modes button{flex:1;min-height:40px;border-radius:10px;border:1.5px solid var(--thin);background:var(--paper);font-size:14px;font-weight:500}
+.modes button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.boardbox{position:relative}
+.board{display:grid;gap:5px;background:var(--blue);padding:8px;border-radius:12px;margin:0 auto;box-shadow:0 10px 30px -18px rgba(0,0,0,.5)}
+.row{display:grid;gap:5px}
+.row.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.tile{position:relative;aspect-ratio:1;display:grid;place-items:center;background:#2a4bc8;color:#fff;border-radius:4px;font-weight:700;font-size:var(--fs);text-transform:uppercase;line-height:1;overflow:hidden}
+.tile.ghost{color:rgba(255,255,255,.38)}
+.tile.cur{box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
+.tile.hit{background:var(--hit)}
+.tile.near::before{content:"";position:absolute;inset:6%;border-radius:50%;background:var(--near)}
+.tile.near{color:#16181d}
+.tile span{position:relative}
+.tile.miss{background:#2a4bc8}
+.tile.flip{animation:flip .35s both}
+@keyframes flip{0%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+.over{position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 84%,transparent);border-radius:12px;text-align:center;padding:16px}
+.over[hidden]{display:none}
+.over h2{font-size:28px;margin:0 0 2px;line-height:1.1}
+.over .word{font-size:30px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin:4px 0}
+.over p{margin:0 0 12px;color:var(--mute)}
+.msg{min-height:24px;font-size:14px;color:var(--mute);margin:8px 0 4px;text-align:center}
+.kb{display:grid;gap:6px;margin-top:4px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.kr{display:flex;gap:5px;justify-content:center}
+.kb button{flex:1 1 0;max-width:46px;min-height:52px;border:0;border-radius:7px;background:var(--key);font-size:17px;font-weight:500;text-transform:uppercase;padding:0}
+.kb button.wide{max-width:72px;flex:1.6 1 0;font-size:13px}
+.kb button.hit{background:var(--hit);color:#fff}
+.kb button.near{background:var(--near);color:#16181d}
+.kb button.miss{background:var(--miss);color:light-dark(#fff,#9aa0ad)}
+.btns{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;align-items:center}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--paper);font-weight:500}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--thin)}
+.btns input{flex:1 1 120px;min-height:44px;border-radius:10px;border:1.5px solid var(--thin);background:var(--paper);color:var(--ink);font:16px Lexend,sans-serif;padding:0 12px;text-transform:uppercase}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;margin:0 0 12px}
+.stats b{display:block;font-size:20px;color:var(--ink)}
+.stats div{font-size:11px;color:var(--mute)}
+details{margin-top:18px;background:var(--paper);border-radius:12px;padding:4px 16px;font-size:15px}
+summary{min-height:44px;display:flex;align-items:center;font-weight:500;cursor:pointer}
+details li,details p{color:var(--mute)}
+.lg{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:3px;vertical-align:-4px;background:#2a4bc8;position:relative}
+.lg.hit{background:var(--hit)}.lg.near::before{content:"";position:absolute;inset:2px;border-radius:50%;background:var(--near)}
+</style></head><body>
+<div class="wrap">
+<a class="back" href="./">‹ Alle puzzels</a>
+<header><h1>Lingo</h1><div class="meta" id="code"></div></header>
+<div class="lvl">Niveau 1–3: 5 letters · 4–6: 6 letters · 7–9: 7 letters</div>
+<div class="tabs" id="tabs"></div>
+<div class="modes"><button id="mDay" aria-pressed="true">Woord van vandaag</button><button id="mFree" aria-pressed="false">Vrij spelen</button></div>
+<div class="boardbox"><div class="board" id="board" aria-label="Speelbord"></div>
+<div class="over" id="over" hidden><div id="overin"></div></div></div>
+<div class="msg" id="msg" aria-live="polite"></div>
+<div class="kb" id="kb"></div>
+<div class="btns">
+ <input type="text" id="codeIn" placeholder="Code, bv. L5-48213" aria-label="Woordcode" autocomplete="off">
+ <button class="btn ghost" id="bLoad">Speel code</button>
+</div>
+<details><summary>Spelregels en statistiek</summary>
+<div class="stats" id="stats"></div>
+<ul>
+<li>Raad het woord in 6 beurten. De eerste letter krijg je cadeau, en letters die je al goed hebt staan vaag voorgevuld.</li>
+<li><span class="lg hit"></span> rood vierkant: goede letter op de goede plek. <span class="lg near"></span> geel rondje: de letter zit erin, maar op een andere plek.</li>
+<li>Alleen bestaande woorden tellen. IJ zijn hier twee letters (i + j).</li>
+<li>Woord van vandaag: per niveau hetzelfde woord voor iedereen, ook offline. Zo kunnen jullie vergelijken.</li>
+</ul>
+<p style="font-size:12px">Woordenlijst: OpenTaal (opentaal.org, BSD/CC BY 3.0). Keuze van de oplossingen op basis van FrequencyWords door Hermit Dave (CC BY-SA 4.0).</p>
+</details>
+</div>
+<script src="lingo-words.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const LEN=d=>d<=3?5:d<=6?6:7,TRIES=6;
+const ALLOWED={},ANS={};for(const n of [5,6,7])ALLOWED[n]=new Set(LW_ALLOWED[n].split(' '));for(const k in LW_ANSWERS)ANS[k]=LW_ANSWERS[k].split(' ');
+const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
+const pick=(d,seed)=>{const r=mulberry32(seed*31+d);r();return ANS[d][Math.floor(r()*ANS[d].length)]};
+
+let G=null,cur='',busy=false;
+$('tabs').innerHTML=[1,2,3,4,5,6,7,8,9].map(d=>`<button data-d="${d}" aria-pressed="false">${d}</button>`).join('');
+const rows=['qwertyuiop','asdfghjkl','⏎zxcvbnm⌫'];
+$('kb').innerHTML=rows.map(r=>`<div class="kr">${[...r].map(k=>k==='⏎'?'<button class="wide" data-k="enter">Enter</button>':k==='⌫'?'<button class="wide" data-k="back" aria-label="Wissen">⌫</button>':`<button data-k="${k}">${k}</button>`).join('')}</div>`).join('');
+
+function msg(t){$('msg').textContent=t||''}
+function newGame(d,mode,seed){
+  const daily=mode==='day';
+  if(daily)seed=today();else if(seed==null)seed=1+Math.floor(Math.random()*99999);
+  const key=daily?'lingo-day-'+d:null,prev=key&&store.get(key);
+  if(prev&&prev.seed===seed){G=prev}
+  else G={d,seed,daily,answer:pick(d,seed),guesses:[],done:false,won:false};
+  cur='';store.set('lingo-last',{d,mode:daily?'day':'free'});save();draw();
+}
+function save(){if(!G)return;if(G.daily)store.set('lingo-day-'+G.d,G);else store.set('lingo-free',G)}
+function score(g,a){
+  const res=new Array(g.length).fill('miss'),left={};
+  for(let i=0;i<a.length;i++){if(g[i]===a[i])res[i]='hit';else left[a[i]]=(left[a[i]]||0)+1}
+  for(let i=0;i<g.length;i++)if(res[i]!=='hit'&&left[g[i]]){res[i]='near';left[g[i]]--}
+  return res;
+}
+function known(){const n=G.answer.length,k=new Array(n).fill('');k[0]=G.answer[0];
+  for(const g of G.guesses)score(g,G.answer).forEach((r,i)=>{if(r==='hit')k[i]=g[i]});return k}
+function draw(anim){
+  const n=G.answer.length,b=$('board');
+  document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.d===G.d));
+  $('mDay').setAttribute('aria-pressed',G.daily);$('mFree').setAttribute('aria-pressed',!G.daily);
+  $('code').textContent=G.daily?'Vandaag · niveau '+G.d:'L'+G.d+'-'+G.seed;
+  b.style.maxWidth=(n*52+16)+'px';
+  const kn=known();let html='';
+  for(let r=0;r<TRIES;r++){
+    html+=`<div class="row" style="grid-template-columns:repeat(${n},1fr)">`;
+    const g=G.guesses[r];
+    if(g){const s=score(g,G.answer);for(let i=0;i<n;i++)html+=`<div class="tile ${s[i]}${anim&&r===G.guesses.length-1?' flip':''}" style="${anim&&r===G.guesses.length-1?`animation-delay:${i*.12}s`:''}"><span>${g[i]}</span></div>`}
+    else if(r===G.guesses.length&&!G.done){for(let i=0;i<n;i++){const c=cur[i];html+=`<div class="tile${c?'':' ghost'}${i===cur.length?' cur':''}"><span>${c||kn[i]||''}</span></div>`}}
+    else for(let i=0;i<n;i++)html+='<div class="tile"></div>';
+    html+='</div>';
+  }
+  b.innerHTML=html;
+  b.style.setProperty('--fs',Math.round(Math.min(b.clientWidth,n*52+16)/n*.5)+'px');
+  // toetsenbord kleuren
+  const st={};for(const g of G.guesses)score(g,G.answer).forEach((r,i)=>{const c=g[i],o=st[c];if(r==='hit'||(r==='near'&&o!=='hit')||(!o))st[c]=r});
+  document.querySelectorAll('#kb button[data-k]').forEach(k=>{k.className=k.classList.contains('wide')?'wide':'';const s=st[k.dataset.k];if(s)k.classList.add(s)});
+  if(G.done)showEnd();else $('over').hidden=true;
+  stats();
+}
+function showEnd(){
+  const tries=G.guesses.length;
+  $('overin').innerHTML=`<h2>${G.won?(tries===1?'In één keer!':'Goed zo!'):'Helaas'}</h2><div class="word">${G.answer}</div><p>${G.won?`Geraden in ${tries} ${tries===1?'beurt':'beurten'}`:'Volgende keer beter'}${G.daily?' · morgen een nieuw woord':''}</p><button class="btn" id="bNext">${G.daily?'Vrij spelen':'Volgend woord'}</button>`;
+  setTimeout(()=>{$('over').hidden=false;$('bNext').onclick=()=>newGame(G.d,'free')},G._anim?G.answer.length*120+400:0);G._anim=false;
+}
+function record(won,tries){
+  const s=store.get('lingo-stats')||{},k=G.d,x=s[k]||{played:0,won:0,streak:0,best:0,dist:[0,0,0,0,0,0]};
+  x.played++;if(won){x.won++;x.streak++;x.best=Math.max(x.best,x.streak);x.dist[tries-1]++}else x.streak=0;
+  s[k]=x;store.set('lingo-stats',s);
+}
+function stats(){
+  const x=(store.get('lingo-stats')||{})[G.d]||{played:0,won:0,streak:0,best:0};
+  $('stats').innerHTML=`<div><b>${x.played}</b>gespeeld</div><div><b>${x.played?Math.round(100*x.won/x.played):0}%</b>geraden</div><div><b>${x.streak}</b>reeks</div><div><b>${x.best}</b>beste reeks</div>`;
+}
+function type(k){
+  if(!G||G.done||busy)return;const n=G.answer.length;
+  if(k==='back'){if(cur.length>1)cur=cur.slice(0,-1);else cur='';msg('');draw();return}
+  if(k==='enter'){submit();return}
+  if(!/^[a-z]$/.test(k))return;
+  if(!cur.length&&k!==G.answer[0])cur=G.answer[0];   // eerste letter staat al vast
+  if(cur.length<n)cur+=k;msg('');draw();
+}
+function submit(){
+  const n=G.answer.length,row=document.querySelectorAll('#board .row')[G.guesses.length];
+  const bad=t=>{msg(t);row.classList.remove('shake');void row.offsetWidth;row.classList.add('shake')};
+  if(cur.length<n){bad(`Het woord heeft ${n} letters.`);return}
+  if(cur[0]!==G.answer[0]){bad(`Het woord begint met een ${G.answer[0].toUpperCase()}.`);return}
+  if(!ALLOWED[n].has(cur)&&cur!==G.answer){bad('Dat woord ken ik niet.');return}
+  G.guesses.push(cur);cur='';
+  if(G.guesses[G.guesses.length-1]===G.answer){G.done=true;G.won=true;record(true,G.guesses.length)}
+  else if(G.guesses.length>=TRIES){G.done=true;record(false)}
+  G._anim=G.done;save();draw(true);
+}
+$('kb').addEventListener('click',e=>{const b=e.target.closest('button');if(b)type(b.dataset.k)});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==='Enter'){type('enter');e.preventDefault()}else if(e.key==='Backspace'){type('back');e.preventDefault()}else if(/^[a-zA-Z]$/.test(e.key))type(e.key.toLowerCase())});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)newGame(+b.dataset.d,G&&!G.daily?'free':'day')});
+$('mDay').onclick=()=>newGame(G.d,'day');
+$('mFree').onclick=()=>{const f=store.get('lingo-free');if(f&&f.d===G.d&&!f.done){G=f;cur='';draw()}else newGame(G.d,'free')};
+$('bLoad').onclick=()=>{const m=$('codeIn').value.trim().toUpperCase().match(/^L?\s*([1-9])\s*-\s*(\d{1,6})$/);
+  if(!m){msg('Ongeldige code. Voorbeeld: L5-48213');return}newGame(+m[1],'free',+m[2]);$('codeIn').value=''};
+new ResizeObserver(()=>{if(G){const b=$('board'),n=G.answer.length;b.style.setProperty('--fs',Math.round(b.clientWidth/n*.5)+'px')}}).observe($('board'));
+
+const last=store.get('lingo-last')||{d:1,mode:'day'};
+if(last.mode==='free'){const f=store.get('lingo-free');if(f){G=f;draw()}else newGame(last.d,'day')}else newGame(last.d,'day');
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script></body></html>
