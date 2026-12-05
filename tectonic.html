@@ -116,8 +116,8 @@ details p,details li{color:var(--mute)}
 <li>Gelijke cijfers mogen elkaar nergens raken, ook niet schuin.</li>
 <li>Elke puzzel heeft precies één oplossing en is met logica op te lossen, zonder gokken.</li>
 <li>Niveau 1–3 (5 breed): alleen "dit is het enige cijfer" en "dit is de enige plek"; bij 1 en 2 staan er extra cijfers voor.</li>
-<li>Niveau 4–5: je moet ook wegstrepen via gedeelde buren (een cijfer dat in een gebied maar op twee plekken kan, mag niet in een vak dat beide raakt).</li>
-<li>Niveau 6–9: groter bord, en vaker wegstrepen; vanaf 6 kunnen paren nodig zijn, vanaf 8 ook drietallen.</li>
+<li>Niveau 4: je moet ook wegstrepen via gedeelde buren (een cijfer dat in een gebied maar op twee plekken kan, mag niet in een vak dat beide raakt). Niveau 5: ook paren.</li>
+<li>Niveau 6–9: groter bord, en soms (vanaf 7 altijd een paar keer) vooruitdenken: "als hier een 2 staat, loopt het verderop vast, dus het is de 4".</li>
 <li><b>Kleur</b>: zet een gekleurd teken linksboven in vakjes die hetzelfde cijfer moeten hebben, ook als je nog niet weet welk. Tik op een gekleurd vakje en alle vakjes met dezelfde kleur lichten op. Gum in kleurmodus haalt het teken weg.</li>
 <li>Per niveau staan er steeds een paar puzzels klaar, dus je kunt ook offline (in het vliegtuig) verder.</li>
 <li>Samen dezelfde puzzel spelen? Geef elkaar de code rechtsboven en vul hem in bij "Speel code".</li>
@@ -204,7 +204,7 @@ function bruteSolve(g,P,givens,limit,rng,nodeLimit){
 // Returns {solved, maxTech, uses:[_,t1,t2,t3,t4]}
 function logicSolve(g,P,givens,level){
   const {n,nb8}=g,{reg,regions}=P,grid=givens.slice();
-  const cand=new Array(n),uses=[0,0,0,0,0];
+  const cand=new Array(n),uses=[0,0,0,0,0,0];
   for(let i=0;i<n;i++)cand[i]=grid[i]?0:(((1<<(regions[reg[i]].length+1))-1)&~1);
   const elim=(i,v)=>{for(const j of nb8[i])cand[j]&=~(1<<v);for(const j of regions[reg[i]])cand[j]&=~(1<<v)};
   const place=(i,v)=>{grid[i]=v;cand[i]=0;elim(i,v)};
@@ -245,6 +245,13 @@ function logicSolve(g,P,givens,level){
         let hid=0;for(let v=1;v<=5;v++)if((un&(1<<v))&&em.every(x=>tr.includes(x)||!(cand[x]&(1<<v))))hid|=1<<v;
         if(POP[hid]===3&&tr.every(x=>cand[x]&hid)){for(const x of tr)if(cand[x]&~hid){cand[x]&=hid;prog=true}}}}
     if(prog)return 4;
+    if(level<5)return 0;
+    // T5 proberen-en-terugrekenen: zet een van twee mogelijke cijfers en volg alleen de simpele stappen;
+    // loopt dat vast op een tegenspraak, dan was het het andere cijfer.
+    for(let i=0;i<n;i++){if(grid[i]||POP[cand[i]]!==2)continue;
+      for(let v=1;v<=5;v++){if(!(cand[i]&(1<<v)))continue;
+        const tg=grid.slice();tg[i]=v;
+        if(logicSolve(g,P,tg,1).broken){cand[i]&=~(1<<v);return 5}}}
     return 0;
   };
   while(true){const t=step();if(t<0)return{solved:false,maxTech,uses,broken:true};if(!t)break;uses[t]++;if(t>maxTech)maxTech=t}
@@ -254,18 +261,19 @@ function logicSolve(g,P,givens,level){
 // Niveaus 1–9, opgebouwd zoals de Denksport-boekjes: groter bord, minder gegeven cijfers en
 // vaker zwaardere stappen (score = wegstrepen via buren + 2x paren + 3x drietallen).
 const LEVELS={};
+// [niveau, rijen, kolommen, zwaarste techniek, extra gegeven cijfers, benodigde score]
 [
  [1,6,5,1,0.30,0],
- [2,7,5,1,0.15,0],
+ [2,7,5,1,0.12,0],
  [3,8,5,1,0,0],
- [4,8,6,2,0,1],
- [5,9,6,2,0,2],
- [6,9,7,3,0,3],
- [7,10,7,3,0,4],
- [8,10,8,4,0,5],
- [9,11,8,4,0,6]
+ [4,8,6,2,0,3],
+ [5,9,6,3,0,6],
+ [6,9,7,5,0,10],
+ [7,10,7,5,0,12],
+ [8,10,8,5,0,18],
+ [9,11,8,5,0,26]
 ].forEach(([k,R,C,level,extra,need])=>LEVELS[k]={R,C,level,extra,need,label:'Niveau '+k});
-const hardScore=u=>u[2]+2*u[3]+3*u[4];
+const hardScore=u=>u[2]+2*u[3]+3*u[4]+5*u[5];
 
 function generate(diff,seed){
   // Deterministisch: dezelfde code geeft op elke telefoon dezelfde puzzel.
@@ -329,19 +337,19 @@ function pump(){
 }
 function makeAsync(diff,seed,done,front){const job={diff,seed,done};front?wq.unshift(job):wq.push(job);pump()}
 const rnd=()=>1+Math.floor(Math.random()*99999);
-function poolGet(){return store.get('tect-pool')||{}}
+function poolGet(){return store.get('tect-pool2')||{}}
 function fillPool(){
   // eerst het niveau dat je speelt, dan de rest
   const pool=poolGet(),cur=P?P.diff:3;
   const order=[cur,...DIFFS.filter(d=>d!==cur)];
   for(const d of order){if((pool[d]||[]).length<POOL){
-    wq.push({diff:d,seed:rnd(),done:p=>{if(!p)return;const pl=poolGet();(pl[d]=pl[d]||[]).push(p);store.set('tect-pool',pl);if(want===d){want=null;newPuzzle(d)}}});
+    wq.push({diff:d,seed:rnd(),done:p=>{if(!p)return;const pl=poolGet();(pl[d]=pl[d]||[]).push(p);store.set('tect-pool2',pl);if(want===d){want=null;newPuzzle(d)}}});
     return}}
 }
 function newPuzzle(diff,seed){
   if(seed==null){
     const pool=poolGet();
-    if(pool[diff]&&pool[diff].length){const p=pool[diff].shift();store.set('tect-pool',pool);want=null;load(p,null);save();pump();return}
+    if(pool[diff]&&pool[diff].length){const p=pool[diff].shift();store.set('tect-pool2',pool);want=null;load(p,null);save();pump();return}
     // voorraad leeg: deze komt als eerstvolgende uit de worker
     want=diff;msg('Puzzel maken…');
     if(!wbusy||wbusy.diff!==diff)makeAsync(diff,rnd(),p=>{if(want!==diff)return;want=null;if(!p){msg('Kon geen puzzel maken, probeer opnieuw.');return}load(p,null);msg('');save()},true);

@@ -1,6 +1,6 @@
 // Bewaart de app op de telefoon zodat hij zonder internet werkt.
 // Verhoog VERSION bij elke wijziging, dan haalt de telefoon de nieuwe versie op.
-const VERSION = 'puzzels-v3';
+const VERSION = 'puzzels-v4';
 const FILES = ['./', 'index.html', 'tectonic.html', 'binair.html', 'binair-engine.js', 'binair-worker.js', 'lingo.html', 'lingo-words.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
