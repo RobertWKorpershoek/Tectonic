@@ -69,11 +69,12 @@
 <script src="codekraker-words.js"></script>
 <script src="codekraker-engine.js"></script>
 <script src="zoom.js"></script>
+<script src="booklet.js"></script>
 <script src="shell.js"></script>
 <script>
 {
 let P=null,as={},hist=[],sel=0,bad=null;
-const S=Shell({key:'ck',prefix:'C',big:p=>p.W>=11,worker:'codekraker-worker.js',generate,hasLevel:d=>!!CLEVELS[d],
+const S=Shell({key:'ck',prefix:'C',reveal:()=>{as={...P.key};render()},big:p=>p.W>=11,worker:'codekraker-worker.js',generate,hasLevel:d=>!!CLEVELS[d],
   load:(p,st)=>{P=p;as=st&&st.as?st.as:{...p.given};hist=[];sel=0;bad=null;build();render()},
   state:()=>({as})});
 const rows=['qwertyuiop','asdfghjkl','zxcvbnm⌫'];

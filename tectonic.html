@@ -301,8 +301,10 @@ function generate(diff,seed){
   return best;
 }
 </script>
+<script src="booklet.js"></script>
 <script>
 {
+const BK=BOOK.page;let helped=false;
 const $=id=>document.getElementById(id);
 const DIFFS=[1,2,3,4,5,6,7,8,9];
 let P=null,G=null,vals=[],notes=[],marks=[],sel=-1,noteMode=false,markMode=false,hist=[],secs=0,solved=false,tick=null;
@@ -329,7 +331,7 @@ try{
 }catch(e){worker=null}
 function pump(){
   if(wbusy)return;
-  if(!wq.length)fillPool();
+  if(!wq.length&&!BK)fillPool();
   if(!wq.length)return;
   wbusy=wq.shift();
   if(worker)worker.postMessage({diff:wbusy.diff,seed:wbusy.seed,id:1});
@@ -363,15 +365,15 @@ function load(p,state){
   vals=state?state.vals:p.givens.slice();
   notes=state?state.notes:new Array(G.n).fill(0);
   marks=state&&state.marks?state.marks:new Array(G.n).fill(0);
-  hist=[];secs=state?state.secs:0;solved=state?state.solved:false;sel=-1;
+  hist=[];secs=state?state.secs:0;solved=state?state.solved:false;helped=state?!!state.help:false;sel=-1;
   $('timer').textContent=fmt(secs);
-  $('code').textContent='N'+p.diff+'-'+p.seed;
+  $('code').textContent=BK?BK.label:'N'+p.diff+'-'+p.seed;
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.d===p.diff));
-  store.set('tect-diff',p.diff);
+  if(!BK)store.set('tect-diff',p.diff);
   build();render();startTimer();
-  if(solved)showWin();else $('over').hidden=true;
+  if(solved)showWin(true);else $('over').hidden=true;
 }
-function save(){if(!P)return;store.set('tect-game',{puzzle:P,vals,notes,marks,secs,solved})}
+function save(){if(!P)return;const st={puzzle:P,vals,notes,marks,secs,solved,help:helped};if(BK)BK.save(st);else store.set('tect-game',st)}
 
 function build(){
   const b=$('board'),{R,C}=P;
@@ -438,8 +440,9 @@ function undo(){const h=hist.pop();if(!h)return;vals=h.vals;notes=h.notes;marks=
 function checkWin(){
   if(vals.every((v,i)=>v===P.solution[i])){solved=true;save();showWin()}
 }
-function showWin(){
+function showWin(already){
   sel=-1;render();
+  if(BK){if(!already)BK.done(secs,helped);$('overin').innerHTML=BK.win(secs,helped);$('over').hidden=false;return}
   $('overin').innerHTML=`<h2>Opgelost!</h2><p>${LEVELS[P.diff].label} in ${fmt(secs)}</p><button class="btn" id="bNext">Volgende puzzel</button>`;
   $('over').hidden=false;
   const bs=store.get('tect-best')||{};if(!bs[P.diff]||secs<bs[P.diff]){bs[P.diff]=secs;store.set('tect-best',bs)}
@@ -495,8 +498,9 @@ document.addEventListener('keydown',e=>{
 });
 
 const lv=store.get('tect-live');if(lv===false)$('live').checked=false;
-const sg=store.get('tect-game');
-if(sg&&sg.puzzle&&LEVELS[sg.puzzle.diff]&&sg.vals&&sg.vals.length===sg.puzzle.givens.length)load(sg.puzzle,sg);
+const sg=BK?null:store.get('tect-game');
+if(BK){BK.chrome(()=>{if(solved||!P)return;helped=true;vals=P.solution.slice();solved=true;save();showWin()});const st=BK.load();if(st&&st.puzzle)load(st.puzzle,st);else newPuzzle(BK.diff,BK.seed)}
+else if(sg&&sg.puzzle&&LEVELS[sg.puzzle.diff]&&sg.vals&&sg.vals.length===sg.puzzle.givens.length)load(sg.puzzle,sg);
 else newPuzzle(LEVELS[store.get('tect-diff')]?store.get('tect-diff'):3);
 pump();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});

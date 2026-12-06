@@ -62,11 +62,12 @@
 </div>
 <script src="hanjie-engine.js"></script>
 <script src="zoom.js"></script>
+<script src="booklet.js"></script>
 <script src="shell.js"></script>
 <script>
 {
 let P=null,g=[],hist=[],mode=1,bad=null;
-const S=Shell({key:'hanjie',prefix:'J',big:p=>p.W>=10,worker:'hanjie-worker.js',generate,hasLevel:d=>!!JLEVELS[d],
+const S=Shell({key:'hanjie',prefix:'J',reveal:()=>{g=P.sol.map(v=>v===1?1:2);render()},big:p=>p.W>=10,worker:'hanjie-worker.js',generate,hasLevel:d=>!!JLEVELS[d],
   load:(p,st)=>{P=p;g=st&&st.g?st.g:new Array(p.W*p.H).fill(0);hist=[];bad=null;build();render()},
   state:()=>({g})});
 function build(){

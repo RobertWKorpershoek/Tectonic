@@ -24,10 +24,56 @@ a.card:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .card p{margin:2px 0 0;color:var(--mute);font-size:14px}
 .card .st{color:var(--ink);font-size:13px;margin-top:6px}
 .soon{color:var(--mute);font-size:14px;text-align:center;margin-top:18px}
+h2.sec{font-size:20px;margin:26px 0 10px}
+.newbk{width:100%;min-height:52px;border-radius:14px;border:1.5px dashed var(--thin);background:transparent;font:500 16px Lexend,system-ui;color:var(--ink);cursor:pointer}
+.maker{background:var(--paper);border-radius:16px;padding:14px;margin-top:10px;box-shadow:0 0 0 1.5px var(--thin) inset}
+.maker[hidden]{display:none}
+.lab{font-size:13px;color:var(--mute);margin:8px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;border-radius:20px;border:1.5px solid var(--thin);background:var(--paper);font:500 14px Lexend,system-ui;color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn{margin-top:14px;min-height:46px;padding:0 18px;border-radius:12px;border:1.5px solid var(--ink);background:var(--ink);color:var(--paper);font:500 16px Lexend,system-ui;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--thin);margin-top:0}
+.coderow{display:flex;gap:8px}.coderow input{flex:1;min-height:44px;border-radius:10px;border:1.5px solid var(--thin);background:var(--paper);color:var(--ink);font:16px Lexend,sans-serif;padding:0 12px;text-transform:uppercase}
+.bkmsg{font-size:13px;color:var(--bad);min-height:18px;margin-top:6px}
+a.book{display:flex;gap:14px;align-items:center;background:var(--paper);border-radius:16px;padding:12px;margin-bottom:10px;color:inherit;text-decoration:none;box-shadow:0 0 0 1.5px var(--thin) inset}
+.cover{flex:0 0 58px;height:76px;border-radius:4px 8px 8px 4px;background:var(--c);position:relative;box-shadow:inset 5px 0 0 rgba(0,0,0,.18);color:#fff;display:grid;place-items:center;font:700 13px/1.1 Lexend,system-ui;text-align:center;padding:4px}
+.book h3{margin:0;font-size:17px}.book p{margin:2px 0 6px;color:var(--mute);font-size:13px}
+.pbar{height:6px;border-radius:3px;background:var(--thin);overflow:hidden}.pbar i{display:block;height:100%;background:var(--c)}
+.shelfh{font-size:14px;color:var(--mute);margin:16px 0 6px}
+.shelf{display:flex;gap:6px;flex-wrap:wrap}
+.shelf a{width:30px;height:84px;border-radius:3px;background:var(--c);display:flex;align-items:flex-end;justify-content:center;color:#fff;font:700 10px Lexend;text-decoration:none;writing-mode:vertical-rl;transform:rotate(180deg);padding:6px 0;box-shadow:inset -3px 0 0 rgba(0,0,0,.2)}
 </style></head><body>
 <div class="wrap">
 <h1>Puzzels</h1>
 <p class="sub">Puzzels in niveaus 1–9. Werkt ook offline.</p>
+<h2 class="sec">Boekjes</h2>
+<div id="books"></div>
+<button class="newbk" id="bNewBook" aria-expanded="false">+ Nieuw boekje</button>
+<div class="maker" id="maker" hidden>
+ <div class="lab">Niveau</div>
+ <div class="chips" id="cRange"><button data-v="13">1–3</button><button data-v="35" aria-pressed="true">3–5</button><button data-v="57">5–7</button><button data-v="79">7–9</button></div>
+ <div class="lab">Puzzels</div>
+ <div class="chips" id="cType"><button data-v="M" aria-pressed="true">Gemengd</button><button data-v="N">Tectonic</button><button data-v="B">Binair</button><button data-v="H">Hashi</button><button data-v="J">Hanjie</button><button data-v="Z">Zeeslag</button><button data-v="C">Codekraker</button></div>
+ <div class="lab">Dikte</div>
+ <div class="chips" id="cLen"><button data-v="12" aria-pressed="true">12 bladzijdes</button><button data-v="20">20 bladzijdes</button></div>
+ <button class="btn" id="bMake">Maak boekje</button>
+ <div class="lab" style="margin-top:14px">Of speel het boekje van iemand anders</div>
+ <div class="coderow"><input type="text" id="bkCode" placeholder="Boekjescode, bv. 57M12-48213" autocomplete="off" aria-label="Boekjescode"><button class="btn ghost" id="bOpenCode">Open</button></div>
+ <div class="bkmsg" id="bkMsg"></div>
+</div>
+<div id="shelf"></div>
+<h2 class="sec">Vandaag</h2>
+<a class="card" href="lingo.html">
+ <svg class="ic" viewBox="0 0 72 72" aria-hidden="true"><rect x="3" y="3" width="66" height="66" rx="8" fill="#1f3fb4"/><g font-family="Lexend,system-ui" font-weight="700" font-size="15" text-anchor="middle" fill="#fff"><rect x="8" y="24" width="17" height="24" rx="2" fill="#d9302c"/><rect x="27.5" y="24" width="17" height="24" rx="2" fill="#2a4bc8"/><circle cx="36" cy="36" r="8.5" fill="#f5b700"/><rect x="47" y="24" width="17" height="24" rx="2" fill="#2a4bc8"/><text x="16.5" y="41">L</text><text x="36" y="41" fill="#16181d">I</text><text x="55.5" y="41">N</text></g></svg>
+ <div><h2>Lingo</h2><p>Raad het woord in zes beurten. Elke dag een nieuw woord van de dag.</p><div class="st" id="st-l"></div></div>
+</a>
+<a class="card" href="bijenkorf.html">
+ <svg class="ic" viewBox="0 0 72 72" aria-hidden="true"><g stroke="var(--bg)" stroke-width="2"><path d="M27 36l4.5-7.8h9L45 36l-4.5 7.8h-9z" fill="#f5b700"/><g fill="var(--thin)"><path d="M27 20.4l4.5-7.8h9l4.5 7.8-4.5 7.8h-9z"/><path d="M27 51.6l4.5-7.8h9l4.5 7.8-4.5 7.8h-9z"/><path d="M13.5 28.2l4.5-7.8h9l4.5 7.8-4.5 7.8h-9z"/><path d="M40.5 28.2l4.5-7.8h9l4.5 7.8-4.5 7.8h-9z"/><path d="M13.5 43.8l4.5-7.8h9l4.5 7.8-4.5 7.8h-9z"/><path d="M40.5 43.8l4.5-7.8h9l4.5 7.8-4.5 7.8h-9z"/></g></g><g font-family="Lexend,system-ui" font-weight="700" font-size="10" text-anchor="middle" fill="var(--ink)"><text x="36" y="39.5">B</text><text x="36" y="24">IJ</text></g></svg>
+ <div><h2>Letterbijenkorf</h2><p>Zoveel mogelijk woorden met 7 letters. Elke dag een nieuwe korf.</p><div class="st" id="st-k"></div></div>
+</a>
+<h2 class="sec">Oefenen</h2>
+<p class="sub" style="margin-top:-6px">Elk spel op elk niveau, zo vaak als je wilt.</p>
 <a class="card" href="tectonic.html">
  <svg class="ic" viewBox="0 0 72 72" aria-hidden="true"><rect x="3" y="3" width="66" height="66" rx="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="3"/><path d="M25 3v44h44" fill="none" stroke="var(--ink)" stroke-width="3"/><path d="M47 3v66M3 25h66M3 47h22" stroke="var(--thin)" stroke-width="1.5"/><g font-family="Lexend,system-ui" font-weight="700" font-size="16" text-anchor="middle"><text x="14" y="20" fill="var(--ink)">1</text><text x="36" y="42" fill="var(--acc)">3</text><text x="58" y="64" fill="var(--ink)">2</text></g></svg>
  <div><h2>Tectonic</h2><p>Gebieden met de cijfers 1 t/m 5, gelijke cijfers raken elkaar niet.</p><div class="st" id="st-t"></div></div>
@@ -35,10 +81,6 @@ a.card:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <a class="card" href="binair.html">
  <svg class="ic" viewBox="0 0 72 72" aria-hidden="true"><rect x="3" y="3" width="66" height="66" rx="6" fill="var(--thin)" stroke="var(--ink)" stroke-width="3"/><g fill="var(--paper)"><rect x="7" y="7" width="18" height="18" rx="2"/><rect x="27" y="7" width="18" height="18" rx="2"/><rect x="47" y="7" width="18" height="18" rx="2"/><rect x="7" y="27" width="18" height="18" rx="2"/><rect x="27" y="27" width="18" height="18" rx="2"/><rect x="47" y="27" width="18" height="18" rx="2"/><rect x="7" y="47" width="18" height="18" rx="2"/><rect x="27" y="47" width="18" height="18" rx="2"/><rect x="47" y="47" width="18" height="18" rx="2"/></g><g font-family="Lexend,system-ui" font-weight="700" font-size="15" text-anchor="middle"><text x="16" y="21" fill="var(--ink)">0</text><text x="56" y="21" fill="var(--acc)">1</text><text x="36" y="41" fill="var(--ink)">1</text><text x="16" y="61" fill="var(--acc)">1</text><text x="56" y="61" fill="var(--ink)">0</text></g></svg>
  <div><h2>Binair</h2><p>Nullen en enen: evenveel per rij, nooit drie op een rij.</p><div class="st" id="st-b"></div></div>
-</a>
-<a class="card" href="lingo.html">
- <svg class="ic" viewBox="0 0 72 72" aria-hidden="true"><rect x="3" y="3" width="66" height="66" rx="8" fill="#1f3fb4"/><g font-family="Lexend,system-ui" font-weight="700" font-size="15" text-anchor="middle" fill="#fff"><rect x="8" y="24" width="17" height="24" rx="2" fill="#d9302c"/><rect x="27.5" y="24" width="17" height="24" rx="2" fill="#2a4bc8"/><circle cx="36" cy="36" r="8.5" fill="#f5b700"/><rect x="47" y="24" width="17" height="24" rx="2" fill="#2a4bc8"/><text x="16.5" y="41">L</text><text x="36" y="41" fill="#16181d">I</text><text x="55.5" y="41">N</text></g></svg>
- <div><h2>Lingo</h2><p>Raad het woord in zes beurten. Elke dag een nieuw woord van de dag.</p><div class="st" id="st-l"></div></div>
 </a>
 <a class="card" href="hashi.html">
  <svg class="ic" viewBox="0 0 72 72" aria-hidden="true"><rect x="3" y="3" width="66" height="66" rx="8" fill="var(--paper)" stroke="var(--thin)" stroke-width="2"/><g stroke="var(--acc)" stroke-width="2.5"><path d="M18 18H54"/><path d="M18 16v38M22 16v38" transform="translate(-2 0)"/><path d="M18 54H54"/></g><g fill="var(--paper)" stroke="var(--ink)" stroke-width="2.5"><circle cx="18" cy="18" r="9"/><circle cx="54" cy="18" r="9"/><circle cx="18" cy="54" r="9"/><circle cx="54" cy="54" r="9"/></g><g font-family="Lexend,system-ui" font-weight="700" font-size="11" text-anchor="middle" fill="var(--ink)"><text x="18" y="22">3</text><text x="54" y="22">1</text><text x="18" y="58">3</text><text x="54" y="58">1</text></g></svg>
@@ -48,20 +90,17 @@ a.card:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
  <svg class="ic" viewBox="0 0 72 72" aria-hidden="true"><rect x="3" y="3" width="66" height="66" rx="8" fill="var(--paper)" stroke="var(--thin)" stroke-width="2"/><g fill="var(--ink)"><rect x="26" y="26" width="10" height="10"/><rect x="37" y="26" width="10" height="10"/><rect x="48" y="37" width="10" height="10"/><rect x="26" y="48" width="10" height="10"/><rect x="37" y="48" width="10" height="10"/><rect x="48" y="48" width="10" height="10"/></g><g font-family="Lexend,system-ui" font-weight="500" font-size="9" fill="var(--mute)" text-anchor="middle"><text x="16" y="34">2</text><text x="16" y="45">1</text><text x="16" y="56">3</text><text x="31" y="20">2</text><text x="42" y="20">2</text><text x="53" y="20">2</text></g></svg>
  <div><h2>Hanjie</h2><p>Zwarte vakjes kleuren volgens de getallen langs de rand.</p><div class="st" id="st-j"></div></div>
 </a>
-<a class="card" href="bijenkorf.html">
- <svg class="ic" viewBox="0 0 72 72" aria-hidden="true"><g stroke="var(--bg)" stroke-width="2"><path d="M27 36l4.5-7.8h9L45 36l-4.5 7.8h-9z" fill="#f5b700"/><g fill="var(--thin)"><path d="M27 20.4l4.5-7.8h9l4.5 7.8-4.5 7.8h-9z"/><path d="M27 51.6l4.5-7.8h9l4.5 7.8-4.5 7.8h-9z"/><path d="M13.5 28.2l4.5-7.8h9l4.5 7.8-4.5 7.8h-9z"/><path d="M40.5 28.2l4.5-7.8h9l4.5 7.8-4.5 7.8h-9z"/><path d="M13.5 43.8l4.5-7.8h9l4.5 7.8-4.5 7.8h-9z"/><path d="M40.5 43.8l4.5-7.8h9l4.5 7.8-4.5 7.8h-9z"/></g></g><g font-family="Lexend,system-ui" font-weight="700" font-size="10" text-anchor="middle" fill="var(--ink)"><text x="36" y="39.5">B</text><text x="36" y="24">IJ</text></g></svg>
- <div><h2>Letterbijenkorf</h2><p>Zoveel mogelijk woorden met 7 letters. Elke dag een nieuwe korf.</p><div class="st" id="st-k"></div></div>
+<a class="card" href="zeeslag.html">
+ <svg class="ic" viewBox="0 0 72 72" aria-hidden="true"><rect x="3" y="3" width="66" height="66" rx="8" fill="var(--paper)" stroke="var(--thin)" stroke-width="2"/><g fill="#2b3445"><path d="M14 18h30v10H14a5 5 0 010-10z"/><path d="M44 18h6a5 5 0 010 10h-6z"/><circle cx="54" cy="50" r="6"/><path d="M19 38a5 5 0 0110 0v18H19z"/></g><g stroke="#6aa6d6" stroke-width="2" fill="none"><path d="M36 42q3-3 6 0t6 0"/><path d="M36 54q3-3 6 0"/></g></svg>
+ <div><h2>Zeeslag</h2><p>Vind de verstopte vloot met de getallen langs de rand.</p><div class="st" id="st-z"></div></div>
 </a>
 <a class="card" href="codekraker.html">
  <svg class="ic" viewBox="0 0 72 72" aria-hidden="true"><rect x="3" y="3" width="66" height="66" rx="8" fill="var(--thin)"/><g fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"><rect x="9" y="27" width="18" height="18"/><rect x="27" y="27" width="18" height="18"/><rect x="45" y="27" width="18" height="18"/><rect x="27" y="9" width="18" height="18"/><rect x="27" y="45" width="18" height="18"/></g><g font-family="Lexend,system-ui" fill="var(--mute)" font-size="6"><text x="11" y="33">7</text><text x="29" y="33">3</text><text x="47" y="33">7</text><text x="29" y="15">12</text><text x="29" y="51">5</text></g><g font-family="Lexend,system-ui" font-weight="700" font-size="11" text-anchor="middle"><text x="18" y="41" fill="var(--acc)">S</text><text x="36" y="41" fill="var(--ink)">O</text><text x="54" y="41" fill="var(--acc)">S</text></g></svg>
  <div><h2>Codekraker</h2><p>Kruiswoord zonder omschrijvingen: elk getal is een letter.</p><div class="st" id="st-c"></div></div>
 </a>
-<a class="card" href="zeeslag.html">
- <svg class="ic" viewBox="0 0 72 72" aria-hidden="true"><rect x="3" y="3" width="66" height="66" rx="8" fill="var(--paper)" stroke="var(--thin)" stroke-width="2"/><g fill="#2b3445"><path d="M14 18h30v10H14a5 5 0 010-10z"/><path d="M44 18h6a5 5 0 010 10h-6z"/><circle cx="54" cy="50" r="6"/><path d="M19 38a5 5 0 0110 0v18H19z"/></g><g stroke="#6aa6d6" stroke-width="2" fill="none"><path d="M36 42q3-3 6 0t6 0"/><path d="M36 54q3-3 6 0"/></g></svg>
- <div><h2>Zeeslag</h2><p>Vind de verstopte vloot met de getallen langs de rand.</p><div class="st" id="st-z"></div></div>
-</a>
 <p class="soon">Woordenlijst: OpenTaal</p>
 </div>
+<script src="booklet.js"></script>
 <script>
 {
 const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -78,6 +117,23 @@ status('tect-game','tect-best','st-t');status('bin-game','bin-best','st-b');stat
 {const d=new Date(),t=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate(),done=[];
  for(let k=1;k<=9;k++){const g=get('lingo-day-'+k);if(g&&g.seed===t&&g.done)done.push(k)}
  document.getElementById('st-l').textContent=done.length?'Vandaag gespeeld: niveau '+done.join(', '):'Woord van vandaag staat klaar';}
+
+// ---- boekjes op het beginscherm ----
+const bkFmt=BOOK.fmt;
+function drawBooks(){
+  const all=BOOK.list().map(BOOK.parse).filter(Boolean),open=[],done=[];
+  for(const b of all)(BOOK.status(b).finished?done:open).push(b);
+  document.getElementById('books').innerHTML=open.length?open.map(b=>{const st=BOOK.status(b),c=BOOK.color(b);
+    return `<a class="book" href="boekje.html?id=${encodeURIComponent(b.code)}" style="--c:${c}"><div class="cover">${BOOK.title(b)}<br>${b.lo}–${b.hi}</div><div style="flex:1"><h3>${BOOK.title(b)} nr. ${b.seed}</h3><p>Niveau ${b.lo}–${b.hi} · ${st.done} van ${b.n} opgelost</p><div class="pbar"><i style="width:${100*st.done/b.n}%"></i></div></div></a>`}).join('')
+    :'<p class="sub">Nog geen boekje open. Begin er een: van makkelijk naar moeilijk, en je kunt bladzijdes overslaan.</p>';
+  document.getElementById('shelf').innerHTML=done.length?`<div class="shelfh">Uitgespeeld (${done.length})</div><div class="shelf">${done.map(b=>`<a href="boekje.html?id=${encodeURIComponent(b.code)}" style="--c:${BOOK.color(b)}" title="${BOOK.title(b)} nr. ${b.seed}">${BOOK.title(b)} ${b.lo}–${b.hi}</a>`).join('')}</div>`:'';
+}
+drawBooks();
+const chip=id=>{const el=document.getElementById(id);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});return ()=>el.querySelector('[aria-pressed=true]').dataset.v};
+const gR=chip('cRange'),gT=chip('cType'),gL=chip('cLen');
+document.getElementById('bNewBook').onclick=e=>{const m=document.getElementById('maker');m.hidden=!m.hidden;e.target.setAttribute('aria-expanded',!m.hidden)};
+document.getElementById('bMake').onclick=()=>{const r=gR(),b=BOOK.make(+r[0],+r[1],gT(),+gL());BOOK.add(b.code);location.href='boekje.html?id='+encodeURIComponent(b.code)};
+document.getElementById('bOpenCode').onclick=()=>{const b=BOOK.parse(document.getElementById('bkCode').value);if(!b){document.getElementById('bkMsg').textContent='Die code klopt niet. Voorbeeld: 57M12-48213';return}BOOK.add(b.code);location.href='boekje.html?id='+encodeURIComponent(b.code)};
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script></body></html>

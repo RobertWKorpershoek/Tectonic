@@ -87,8 +87,10 @@ details li{color:var(--mute)}
 </div>
 <script src="binair-engine.js"></script>
 <script src="zoom.js"></script>
+<script src="booklet.js"></script>
 <script>
 {
+const BK=BOOK.page;let helped=false;
 const $=id=>document.getElementById(id);
 const DIFFS=[1,2,3,4,5,6,7,8,9],POOL=3,PK='bin-pool',GK='bin-game';
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -103,7 +105,7 @@ function startTimer(){clearInterval(tick);tick=setInterval(()=>{if(!solved&&!doc
 let worker=null,wq=[],wbusy=null;
 try{worker=new Worker('binair-worker.js');worker.onmessage=e=>{const j=wbusy;wbusy=null;j.done(e.data.p);pump()};worker.onerror=()=>{worker=null;if(wbusy){const j=wbusy;wbusy=null;wq.unshift(j);pump()}}}catch(e){worker=null}
 function pump(){
-  if(wbusy)return;if(!wq.length)fillPool();if(!wq.length)return;
+  if(wbusy)return;if(!wq.length&&!BK)fillPool();if(!wq.length)return;
   wbusy=wq.shift();
   if(worker)worker.postMessage({diff:wbusy.diff,seed:wbusy.seed});
   else setTimeout(()=>{const j=wbusy;wbusy=null;j.done(generate(j.diff,j.seed));pump()},30);
@@ -125,13 +127,13 @@ function newPuzzle(diff,seed){
 }
 
 function load(p,state){
-  P=p;vals=state?state.vals:p.givens.slice();hist=[];secs=state?state.secs:0;solved=state?state.solved:false;
-  $('timer').textContent=fmt(secs);$('code').textContent='B'+p.diff+'-'+p.seed;
+  P=p;vals=state?state.vals:p.givens.slice();hist=[];secs=state?state.secs:0;solved=state?state.solved:false;helped=state?!!state.help:false;
+  $('timer').textContent=fmt(secs);$('code').textContent=BK?BK.label:'B'+p.diff+'-'+p.seed;
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.d===p.diff));
-  store.set('bin-diff',p.diff);build();render();startTimer();if(window._z)_z.refresh();
-  if(solved)showWin();else $('over').hidden=true;
+  if(!BK)store.set('bin-diff',p.diff);build();render();startTimer();if(window._z)_z.refresh();
+  if(solved)showWin(true);else $('over').hidden=true;
 }
-function save(){if(P)store.set(GK,{puzzle:P,vals,secs,solved})}
+function save(){if(!P)return;const st={puzzle:P,vals,secs,solved,help:helped};if(BK)BK.save(st);else store.set(GK,st)}
 function build(){
   const n=P.n,b=$('board');
   b.style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;b.style.maxWidth=(n*52)+'px';
@@ -168,8 +170,10 @@ function tap(i){
   vals[i]=vals[i]<0?0:vals[i]===0?1:-1;msg('');render();checkWin();save();
 }
 function checkWin(){if(vals.every((v,i)=>v===P.solution[i])){solved=true;save();showWin()}}
-function showWin(){
-  if(window._z)_z.off();render();$('overin').innerHTML=`<h2>Opgelost!</h2><p>Niveau ${P.diff} in ${fmt(secs)}</p><button class="btn" id="bNext">Volgende puzzel</button>`;
+function showWin(already){
+  if(window._z)_z.off();render();
+  if(BK){if(!already)BK.done(secs,helped);$('overin').innerHTML=BK.win(secs,helped);$('over').hidden=false;return}
+  $('overin').innerHTML=`<h2>Opgelost!</h2><p>Niveau ${P.diff} in ${fmt(secs)}</p><button class="btn" id="bNext">Volgende puzzel</button>`;
   $('over').hidden=false;const bs=store.get('bin-best')||{};if(!bs[P.diff]||secs<bs[P.diff]){bs[P.diff]=secs;store.set('bin-best',bs)}
   $('bNext').onclick=()=>newPuzzle(P.diff);
 }
@@ -207,8 +211,9 @@ $('bLoad').onclick=()=>{
 };
 if(store.get('bin-live')===false)$('live').checked=false;
 window._z=setupZoom(()=>!!P&&P.n>=12);
-const sg=store.get(GK);
-if(sg&&sg.puzzle&&BLEVELS[sg.puzzle.diff]&&sg.vals)load(sg.puzzle,sg);
+const sg=BK?null:store.get(GK);
+if(BK){BK.chrome(()=>{if(solved||!P)return;helped=true;vals=P.solution.slice();solved=true;save();showWin()});const st=BK.load();if(st&&st.puzzle)load(st.puzzle,st);else newPuzzle(BK.diff,BK.seed)}
+else if(sg&&sg.puzzle&&BLEVELS[sg.puzzle.diff]&&sg.vals)load(sg.puzzle,sg);
 else newPuzzle(BLEVELS[store.get('bin-diff')]?store.get('bin-diff'):3);
 pump();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});

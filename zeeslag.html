@@ -70,11 +70,12 @@
 </div>
 <script src="zeeslag-engine.js"></script>
 <script src="zoom.js"></script>
+<script src="booklet.js"></script>
 <script src="shell.js"></script>
 <script>
 {
 let P=null,g=[],hist=[],bad=null;
-const S=Shell({key:'zee',prefix:'Z',big:p=>p.n>=10,worker:'zeeslag-worker.js',generate,hasLevel:d=>!!ZLEVELS[d],
+const S=Shell({key:'zee',prefix:'Z',reveal:()=>{g=P.sol.map(v=>v?2:1);render()},big:p=>p.n>=10,worker:'zeeslag-worker.js',generate,hasLevel:d=>!!ZLEVELS[d],
   load:(p,st)=>{P=p;g=st&&st.g?st.g:new Array(p.n*p.n).fill(0);for(const k in p.given)g[k]=p.given[k]==='W'?1:2;hist=[];bad=null;build();render()},
   state:()=>({g})});
 function build(){

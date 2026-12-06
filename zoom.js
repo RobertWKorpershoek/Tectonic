@@ -6,6 +6,7 @@ function setupZoom(isBig){
   const st=document.createElement('style');
   st.textContent=`.zbtn{border:1.5px solid var(--thin);background:var(--paper);border-radius:9px;min-height:36px;min-width:40px;display:inline-grid;place-items:center;padding:0}
 .zbtn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.zbtn[hidden]{display:none}
 .zbtn[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .boardbox.zoom{display:block;overflow:auto;max-height:72vh;-webkit-overflow-scrolling:touch;border-radius:8px;outline:1.5px solid var(--thin);outline-offset:2px}
 .boardbox.zoom>#board{width:175%!important;max-width:none!important;touch-action:pan-x pan-y!important}

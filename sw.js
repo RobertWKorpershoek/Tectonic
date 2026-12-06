@@ -1,7 +1,7 @@
 // Bewaart de app op de telefoon zodat hij zonder internet werkt.
 // Verhoog VERSION bij elke wijziging, dan haalt de telefoon de nieuwe versie op.
-const VERSION = 'puzzels-v8';
-const FILES = ['./', 'index.html', 'tectonic.html', 'binair.html', 'binair-engine.js', 'binair-worker.js', 'lingo.html', 'lingo-words.js', 'shell.js', 'shell.css', 'zoom.js', 'hashi.html', 'hashi-engine.js', 'hashi-worker.js', 'hanjie.html', 'hanjie-engine.js', 'hanjie-worker.js', 'bijenkorf.html', 'bee-words.js', 'codekraker.html', 'codekraker-words.js', 'codekraker-engine.js', 'codekraker-worker.js', 'zeeslag.html', 'zeeslag-engine.js', 'zeeslag-worker.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
+const VERSION = 'puzzels-v9';
+const FILES = ['./', 'index.html', 'tectonic.html', 'binair.html', 'binair-engine.js', 'binair-worker.js', 'lingo.html', 'lingo-words.js', 'shell.js', 'shell.css', 'zoom.js', 'booklet.js', 'boekje.html', 'hashi.html', 'hashi-engine.js', 'hashi-worker.js', 'hanjie.html', 'hanjie-engine.js', 'hanjie-worker.js', 'bijenkorf.html', 'bee-words.js', 'codekraker.html', 'codekraker-words.js', 'codekraker-engine.js', 'codekraker-worker.js', 'zeeslag.html', 'zeeslag-engine.js', 'zeeslag-worker.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
