@@ -86,6 +86,7 @@ details li{color:var(--mute)}
 </ul></details>
 </div>
 <script src="binair-engine.js"></script>
+<script src="zoom.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -127,7 +128,7 @@ function load(p,state){
   P=p;vals=state?state.vals:p.givens.slice();hist=[];secs=state?state.secs:0;solved=state?state.solved:false;
   $('timer').textContent=fmt(secs);$('code').textContent='B'+p.diff+'-'+p.seed;
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.d===p.diff));
-  store.set('bin-diff',p.diff);build();render();startTimer();
+  store.set('bin-diff',p.diff);build();render();startTimer();if(window._z)_z.refresh();
   if(solved)showWin();else $('over').hidden=true;
 }
 function save(){if(P)store.set(GK,{puzzle:P,vals,secs,solved})}
@@ -168,7 +169,7 @@ function tap(i){
 }
 function checkWin(){if(vals.every((v,i)=>v===P.solution[i])){solved=true;save();showWin()}}
 function showWin(){
-  render();$('overin').innerHTML=`<h2>Opgelost!</h2><p>Niveau ${P.diff} in ${fmt(secs)}</p><button class="btn" id="bNext">Volgende puzzel</button>`;
+  if(window._z)_z.off();render();$('overin').innerHTML=`<h2>Opgelost!</h2><p>Niveau ${P.diff} in ${fmt(secs)}</p><button class="btn" id="bNext">Volgende puzzel</button>`;
   $('over').hidden=false;const bs=store.get('bin-best')||{};if(!bs[P.diff]||secs<bs[P.diff]){bs[P.diff]=secs;store.set('bin-best',bs)}
   $('bNext').onclick=()=>newPuzzle(P.diff);
 }
@@ -205,6 +206,7 @@ $('bLoad').onclick=()=>{
   newPuzzle(+m[1],+m[2]);$('codeIn').value='';
 };
 if(store.get('bin-live')===false)$('live').checked=false;
+window._z=setupZoom(()=>!!P&&P.n>=12);
 const sg=store.get(GK);
 if(sg&&sg.puzzle&&BLEVELS[sg.puzzle.diff]&&sg.vals)load(sg.puzzle,sg);
 else newPuzzle(BLEVELS[store.get('bin-diff')]?store.get('bin-diff'):3);

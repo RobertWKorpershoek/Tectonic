@@ -24,6 +24,9 @@
 .c.x::after{content:"";width:40%;height:40%;background:linear-gradient(45deg,transparent 44%,var(--mute) 44% 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,var(--mute) 44% 56%,transparent 56%)}
 .c.bad{background:var(--bad)}
 .solved .c.x::after{display:none}
+.boardbox.zoom #board>div:nth-child(1){position:sticky;top:0;left:0;z-index:3;background:var(--bg)}
+.boardbox.zoom #board>div:nth-child(2){position:sticky;top:0;z-index:2;background:var(--bg)}
+.boardbox.zoom #board>div:nth-child(3){position:sticky;left:0;z-index:2;background:var(--bg)}
 </style></head><body>
 <div class="wrap">
 <a class="back" href="./">‹ Alle puzzels</a>
@@ -58,11 +61,12 @@
 </ul></details>
 </div>
 <script src="hanjie-engine.js"></script>
+<script src="zoom.js"></script>
 <script src="shell.js"></script>
 <script>
 {
 let P=null,g=[],hist=[],mode=1,bad=null;
-const S=Shell({key:'hanjie',prefix:'J',worker:'hanjie-worker.js',generate,hasLevel:d=>!!JLEVELS[d],
+const S=Shell({key:'hanjie',prefix:'J',big:p=>p.W>=10,worker:'hanjie-worker.js',generate,hasLevel:d=>!!JLEVELS[d],
   load:(p,st)=>{P=p;g=st&&st.g?st.g:new Array(p.W*p.H).fill(0);hist=[];bad=null;build();render()},
   state:()=>({g})});
 function build(){
@@ -98,7 +102,7 @@ function checkWin(){if(g.every((v,i)=>(v===1)===(P.sol[i]===1))){S.win();render(
 let drag=null;
 function cellAt(x,y){const el=document.elementFromPoint(x,y);return el&&el.classList.contains('c')?+el.dataset.i:-1}
 $('board').addEventListener('pointerdown',e=>{if(S.solved)return;const i=cellAt(e.clientX,e.clientY);if(i<0)return;
-  const to=g[i]===mode?0:mode;hist.push(g.slice());drag={i0:i,to,axis:null};bad=null;paint(i);$('board').setPointerCapture(e.pointerId)});
+  const to=g[i]===mode?0:mode;hist.push(g.slice());drag={i0:i,to,axis:null};bad=null;paint(i);cap(e)});
 $('board').addEventListener('pointermove',e=>{if(!drag)return;let i=cellAt(e.clientX,e.clientY);if(i<0)return;
   const W=P.W,r0=Math.floor(drag.i0/W),c0=drag.i0%W,r=Math.floor(i/W),c=i%W;
   if(!drag.axis&&(r!==r0||c!==c0))drag.axis=r===r0?'h':'v';

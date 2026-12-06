@@ -56,11 +56,12 @@
 </ul></details>
 </div>
 <script src="hashi-engine.js"></script>
+<script src="zoom.js"></script>
 <script src="shell.js"></script>
 <script>
 {
 let P=null,E=null,val=[],hist=[],sel=-1,wrong=null;
-const S=Shell({key:'hashi',prefix:'H',worker:'hashi-worker.js',generate,hasLevel:d=>!!HLEVELS[d],
+const S=Shell({key:'hashi',prefix:'H',big:p=>p.W>=9,worker:'hashi-worker.js',generate,hasLevel:d=>!!HLEVELS[d],
   load:(p,st)=>{P=p;E=buildEdges(p.W,p.H,p.isl);val=st&&st.val?st.val:new Array(E.edges.length).fill(0);hist=[];sel=-1;wrong=null;render()},
   state:()=>({val})});
 const sum=i=>E.inc[i].reduce((s,k)=>s+val[k],0);
@@ -92,7 +93,7 @@ let start=null;
 function pt(ev){const svg=$('board').querySelector('svg'),r=svg.getBoundingClientRect(),vb=svg.viewBox.baseVal;
   return {x:vb.x+(ev.clientX-r.left)/r.width*vb.width,y:vb.y+(ev.clientY-r.top)/r.height*vb.height}}
 function islAt(p){let best=-1,bd=.55;P.isl.forEach((s,i)=>{const d=Math.hypot(s.c-p.x,s.r-p.y);if(d<bd){bd=d;best=i}});return best}
-$('board').addEventListener('pointerdown',ev=>{if(S.solved)return;const p=pt(ev);start={p,i:islAt(p)};$('board').setPointerCapture(ev.pointerId)});
+$('board').addEventListener('pointerdown',ev=>{if(S.solved)return;const p=pt(ev);start={p,i:islAt(p)};cap(ev)});
 $('board').addEventListener('pointerup',ev=>{
   if(!start||S.solved)return;const p=pt(ev),dx=p.x-start.p.x,dy=p.y-start.p.y,i=start.i;start=null;
   if(Math.hypot(dx,dy)>.5&&i>=0){

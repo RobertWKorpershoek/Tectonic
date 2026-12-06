@@ -2,6 +2,7 @@
 // puzzels maken op de achtergrond (Web Worker) en een voorraad per niveau voor offline spelen.
 const $=id=>document.getElementById(id);
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const cap=e=>{try{$('board').setPointerCapture(e.pointerId)}catch(_){}};
 const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 
 function Shell(o){
@@ -40,11 +41,11 @@ function Shell(o){
     $('timer').textContent=fmt(S.secs);$('code').textContent=o.prefix+p.diff+'-'+p.seed;
     document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.d===p.diff));
     store.set(o.key+'-diff',p.diff);$('over').hidden=true;
-    o.load(p,state);S.startTimer();if(S.solved)S.win(true);
+    o.load(p,state);S.startTimer();if(S.zoom&&S.zoom.refresh)S.zoom.refresh();if(S.solved)S.win(true);
   };
   S.save=()=>{if(S.P)store.set(GK,Object.assign({puzzle:S.P,secs:S.secs,solved:S.solved},o.state()))};
   S.win=(already)=>{
-    S.solved=true;S.save();
+    S.solved=true;S.save();if(S.zoom&&S.zoom.off)S.zoom.off();
     if(!already){const bs=store.get(o.key+'-best')||{};if(!bs[S.P.diff]||S.secs<bs[S.P.diff]){bs[S.P.diff]=S.secs;store.set(o.key+'-best',bs)}}
     $('overin').innerHTML=`<h2>Opgelost!</h2><p>Niveau ${S.P.diff} in ${fmt(S.secs)}</p><button class="btn" id="bNext">Volgende puzzel</button>`;
     $('over').hidden=false;$('bNext').onclick=()=>S.newPuzzle(S.P.diff);
@@ -57,6 +58,7 @@ function Shell(o){
     S.newPuzzle(+m[1],+m[2]);$('codeIn').value='';
   };
   S.start=()=>{
+    if(o.big&&typeof setupZoom==='function')S.zoom=setupZoom(()=>!!S.P&&o.big(S.P));
     const sg=store.get(GK);
     if(sg&&sg.puzzle&&o.hasLevel(sg.puzzle.diff))S.load(sg.puzzle,sg);
     else S.newPuzzle(o.hasLevel(store.get(o.key+'-diff'))?store.get(o.key+'-diff'):3);
