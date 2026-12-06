@@ -1,6 +1,6 @@
 # Puzzels
 
-Logische puzzels voor op de telefoon, met niveaus 1–9 zoals in de Denksport-boekjes: Tectonic (Suguru), Binair, Hashi, Hanjie, Lingo, de Letterbijenkorf en de Codekraker.
+Logische puzzels voor op de telefoon, met niveaus 1–9 zoals in de Denksport-boekjes: Tectonic (Suguru), Binair, Hashi, Hanjie, Lingo, de Letterbijenkorf, de Codekraker en Zeeslag.
 
 - Speel: https://robertwkorpershoek.github.io/tectonic/
 - Werkt offline: open de site één keer met internet en zet hem op je beginscherm.
